@@ -38,7 +38,7 @@ ParticleHilbertSpace([site1, site2, site3, site4])
 struct ParticleHilbertSpace{
         PS<:ParticleSector,
         BR<:Unsigned,
-        QN<:Tuple{Vararg{<:AbstractQuantumNumber}}
+        QN<:Tuple{Vararg{AbstractQuantumNumber}}
 }<:AbstractHilbertSpace{QN}
     sites::Vector{ParticleSite{PS, BR, QN}}
 

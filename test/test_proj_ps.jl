@@ -212,8 +212,9 @@ using QuantumHamiltonianParticle
             @test s1 / 2 == P∑([p1 / 2, p2 / 2])
             @test s1 // 2 == P∑([p1 // 2, p2 // 2])
             @test 2 \ s1 == P∑([2\p1, 2\p2])
-            @test s1 / (2.5+0.5im) == P∑([p1 / (2.5+0.5im), p2 / (2.5+0.5im)])
-            @test (2.5+0.5im) \ s1 == P∑([(2.5+0.5im) \ p1, (2.5+0.5im) \ p2])
+            # division by a complex number need not be exact
+            @test all((s1 / (2.5+0.5im)).terms .≈ [p1 / (2.5+0.5im), p2 / (2.5+0.5im)])
+            @test all(((2.5+0.5im) \ s1).terms .≈ [(2.5+0.5im) \ p1, (2.5+0.5im) \ p2])
 
             @test 10 + s1 == P∑([p0*10, p1, p2])
             @test s1 + 10.0 == P∑([p1, p2, p0*10.0])

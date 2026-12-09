@@ -90,6 +90,7 @@ DocTestSetup = quote
     using QuantumHamiltonian
     electron_up, electron_dn = Fermion("e↑"), Fermion("e↓")
     particle_sector = ParticleSector(electron_up, electron_dn)
+    PS = typeof(particle_sector)
 end
 ```
 

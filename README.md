@@ -12,8 +12,8 @@ QuantumHamiltonianParticle extension to [`QuantumHamiltonian.jl`](https://github
 [docs-dev-img]: https://img.shields.io/badge/docs-dev-blue.svg
 [docs-dev-url]: http://kyungminlee.org/QuantumHamiltonianParticle.jl/dev
 
-[githubaction-img]: https://github.com/kyungminlee/QuantumHamiltonianParticle.jl/workflows/Build/badge.svg
-[githubaction-url]: https://github.com/kyungminlee/QuantumHamiltonianParticle.jl/actions?query=workflow%3ABuild
+[githubaction-img]: https://github.com/kyungminlee/QuantumHamiltonianParticle.jl/actions/workflows/CI.yml/badge.svg?branch=main
+[githubaction-url]: https://github.com/kyungminlee/QuantumHamiltonianParticle.jl/actions/workflows/CI.yml
 
 [codecov-main-img]: https://codecov.io/gh/kyungminlee/QuantumHamiltonianParticle.jl/branch/main/graph/badge.svg?token=M2WK8AAN9A
 [codecov-dev-img]: https://codecov.io/gh/kyungminlee/QuantumHamiltonianParticle.jl/branch/dev/graph/badge.svg?token=M2WK8AAN9A

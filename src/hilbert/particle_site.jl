@@ -17,7 +17,7 @@ import QuantumHamiltonian.compress
 
 A state, represented by particle occupation.
 """
-struct ParticleState{PS<:ParticleSector, BR<:Unsigned, QN<:Tuple{Vararg{<:AbstractQuantumNumber}}}
+struct ParticleState{PS<:ParticleSector, BR<:Unsigned, QN<:Tuple{Vararg{AbstractQuantumNumber}}}
     name::String
     occupancy_binary::BR
     quantum_number::QN
@@ -43,7 +43,7 @@ struct ParticleState{PS<:ParticleSector, BR<:Unsigned, QN<:Tuple{Vararg{<:Abstra
     ) where {
         PS<:ParticleSector,
         BR<:Unsigned,
-        QN<:Tuple{Vararg{<:AbstractQuantumNumber}},
+        QN<:Tuple{Vararg{AbstractQuantumNumber}},
     }
         occbin = compress(PS, occvec, BR)
         new{PS, BR, QN}(name, occbin, quantum_number)
@@ -93,7 +93,7 @@ qntype(::Type{ParticleState{PS, BR, QN}}) where {PS, BR, QN} = QN
 
 # decorated with particle
 """
-    ParticleSite{PS<:ParticleSector, BR<:Unsigned, QN<:Tuple{Vararg{<:AbstractQuantumNumber}}}
+    ParticleSite{PS<:ParticleSector, BR<:Unsigned, QN<:Tuple{Vararg{AbstractQuantumNumber}}}
 
 Particle site.
 
@@ -102,7 +102,7 @@ Particle site.
 ParticleSite([state1, state2, state3, state4])
 ```
 """
-struct ParticleSite{PS<:ParticleSector, BR<:Unsigned, QN<:Tuple{Vararg{<:AbstractQuantumNumber}}}
+struct ParticleSite{PS<:ParticleSector, BR<:Unsigned, QN<:Tuple{Vararg{AbstractQuantumNumber}}}
     states::Vector{ParticleState{PS, BR, QN}}
     state_lookup::Dict{BR, Int}
 
