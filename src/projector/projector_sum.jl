@@ -95,3 +95,11 @@ function Base.:(*)(x::ParticleProjectorSumOperator{BR, S1}, y::ParticleProjector
     end
     return ParticleProjectorSumOperator(terms)
 end
+
+function Base.:(*)(x::ParticleProjectorSumOperator{BR, S1}, y::ParticleProjectorUnitOperator{BR, S2}) where {BR, S1, S2}
+    return x * ParticleProjectorSumOperator([y])
+end
+
+function Base.:(*)(x::ParticleProjectorUnitOperator{BR, S1}, y::ParticleProjectorSumOperator{BR, S2}) where {BR, S1, S2}
+    return ParticleProjectorSumOperator([x]) * y
+end

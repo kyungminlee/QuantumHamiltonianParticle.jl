@@ -108,51 +108,37 @@ function symmetry_apply(
     return (occbin2, phase)
 end
 
-function symmetry_apply_oldver(
-    phs::ParticleHilbertSpace,
-    perm::LocalGeneralizedPermutation{A},
-    occbin::BR,
-    amplitude::S=one(Int)
-) where {A, BR<:Unsigned, S<:Number}
-    @boundscheck let
-        if length(phs.sites) != length(perm.operations)
-            throw(ArgumentError("number of sites should match"))
-        end
-        for (isite, (site, op)) in enumerate(zip(phs.sites, perm.operations))
-            if dimension(site) != length(op.map)
-                throw(ArgumentError("dimension mismatch at site $isite: $(dimension(site)) != $(length(op.map))"))
-            end
-        end
-    end
-    sv = occbin2statevec(phs, occbin)
-    # the semicolon is relevant
-    sv2 = [let ; y, amplitude = op(x, amplitude); y end
-           for (x, op) in zip(sv, perm.operations)]
-    ob2 = statevec2occbin(phs, sv2)
-    return (ob2, amplitude)
-end
+"""
+    symmetry_apply(phs, perm::LocalGeneralizedPermutation, occbin, amplitude=1)
 
+Apply a site-local generalized permutation to the basis state `occbin`: the
+operation at each site maps the index of the local state (its position in
+`phs.sites[isite].states`) to a new index and multiplies the amplitude by a
+phase.
 
+The map acts on the basis states as labeled and adds no sign for reordering
+fermions. It therefore represents a physical operation as is only when every
+local operation preserves the occupation of each fermion species; an
+operation that exchanges fermion species needs [`orbitalpermutation`](@ref),
+which accounts for the reordering.
+"""
 function symmetry_apply(
-    phs::ParticleHilbertSpace,
+    phs::ParticleHilbertSpace{PS, BR, QN},
     perm::LocalGeneralizedPermutation{A},
-    occbin::BR,
-    phase::S=one(Int)
-) where {A, BR<:Unsigned, S<:Number}
-    nptls::Int = speciescount(phs)
-    nsites::Int = numsites(phs)
-    occbin2 = zero(BR)
-    for iptl in 1:nptls
-        for isite in 1:nsites # this order because of the fermion convention
-            occ = ((occbin & get_bitmask(phs, iptl, isite)) >> bitoffset(phs, iptl, isite))
-            if !iszero(occ)
-                p = count_ones(occbin2 & get_parity_bitmask(phs, iptl, jsite))
-                if !iszero(p % 2)
-                    phase = -phase
-                end
-            end
-            occbin2 |= occ << bitoffset(phs, iptl, jsite)
-        end
+    occbin::Unsigned,
+    amplitude::S=one(Int)
+) where {PS, BR<:Unsigned, QN, A, S<:Number}
+    if length(phs.sites) != length(perm.operations)
+        throw(ArgumentError("number of sites should match"))
     end
-    return (occbin2, phase)
+    occbin2 = zero(BR)
+    for (isite, (site, op)) in enumerate(zip(phs.sites, perm.operations))
+        if dimension(site) != length(op.map)
+            throw(ArgumentError("dimension mismatch at site $isite: $(dimension(site)) != $(length(op.map))"))
+        end
+        siteoccbin = (occbin & get_bitmask(phs, :, isite)) >> bitoffset(phs, isite)
+        (istate, amplitude) = op(occbin2state(site, siteoccbin), amplitude)
+        occbin2 |= BR(state2occbin(site, istate)) << bitoffset(phs, isite)
+    end
+    return (occbin2, amplitude)
 end

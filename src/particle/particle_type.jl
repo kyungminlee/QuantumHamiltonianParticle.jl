@@ -47,6 +47,8 @@ struct Spin{Species, N}<:AbstractParticle
     Spin{Species, Max}() where {Species, Max} = new{Species, Max}()
 end
 
+@inline getspeciesname(::Type{Spin{S, N}}) where {S, N} = S
+
 
 # getspecies(p::Type{<:AbstractParticle}) = p.parameters[1]
 
