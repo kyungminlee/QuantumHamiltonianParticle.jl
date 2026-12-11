@@ -27,27 +27,23 @@ using LinearAlgebra
     f_dag(i::Integer) = ParticleLadderUnit(particle_sector, 1, i, CREATION)
     f(i::Integer) = ParticleLadderUnit(particle_sector, 1, i, ANNIHILATION)
 
-    hopping_hamiltonian = embed(hilbert_space,
-        simplify(sum(
-            let j = mod(i, nsites) + 1
-                f_dag(i) * f(j) + f_dag(j) * f(i)
-            end for i in 1:nsites
-        ))
-    )
+    hopping_hamiltonian = simplify(sum(
+        let j = mod(i, nsites) + 1
+            f_dag(i) * f(j) + f_dag(j) * f(i)
+        end for i in 1:nsites
+    ))
 
-    interaction_hamiltonian = embed(hilbert_space,
-        simplify(sum(
-            let j = mod(i, nsites) + 1
-                f_dag(i) * f(i) * f_dag(j) * f(j) * 10
-            end for i in 1:nsites
-        ))
-    )
+    interaction_hamiltonian = simplify(sum(
+        let j = mod(i, nsites) + 1
+            f_dag(i) * f(i) * f_dag(j) * f(j) * 10
+        end for i in 1:nsites
+    ))
 
     hamiltonian = make_projector_operator(hopping_hamiltonian + interaction_hamiltonian)
     hsr = represent(hilbert_space)
     rhsr = symmetry_reduce(hsr, first(get_irrep_components(ssymbed)))
     @testset "reduced hilbert space" begin
-        @test get_basis_list(rhsr) == UInt[0b0000, 0b0001]
+        @test rhsr.basis == UInt[0b0000, 0b0001]
         # 0000 0001 0010 0011 0100 0101 0110 0111 1000 1001 1010 1011 1100 1101 1110 1111
         @test rhsr.basis_mapping_index == [
             1,    2,   2,  -1,   2,  -1,  -1,  -1,   2,  -1,  -1,  -1,  -1,  -1,  -1,  -1,

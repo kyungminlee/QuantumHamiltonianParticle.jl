@@ -17,6 +17,7 @@ include("test_symmetry_apply_ps.jl")
 include("test_orbital_permutation.jl")
 include("test_symmetry_local.jl")
 include("test_symmetry_projector.jl")
+include("test_symmetry_spinless.jl")
 
 include("test_prettyprint.jl")
 
