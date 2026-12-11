@@ -50,8 +50,7 @@ U = 8.0
 hamiltonian = embed(hs, -t * hopping_nn - tp * hopping_2nn + U * interaction)
 hamiltonian_p = make_projector_operator(hs,  -t * hopping_nn - tp * hopping_2nn + U * interaction)
 
-hsr = represent_dict(hs)
-hsr = represent_array(hs)
+hsr = represent(hs)
 
 hamrep = represent(hsr, hamiltonian)
 hamrep_p = represent(hsr, hamiltonian_p)
@@ -84,8 +83,7 @@ psa = collect(get_irrep_iterator(IrrepComponent(psymbed_little, pii, pic)))
 
 ssa = make_product_irrep(psa, tsa)
 
-hsr = represent_dict(hs);
-hsr = represnet_array(hs);
+hsr = represent(hs);
 
 rhsr = symmetry_reduce(hsr, ssa);
 h1 = represent(rhsr, hamiltonian);

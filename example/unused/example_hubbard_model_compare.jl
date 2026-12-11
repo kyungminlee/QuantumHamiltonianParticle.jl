@@ -58,9 +58,7 @@ function make_hubbard_twospecies(t::Real, tp::Real, U::Real, nsites::Integer)
         end
     end
 
-    #hss = HilbertSpaceSector(hs, (nsites, mod(nsites, 2) ))
-    hss = HilbertSpaceSector(hs, [(nsites, sp) for sp in -nsites:2:nsites])
-    hssr = represent(hss)
+    hssr = represent(hs, [(nsites, sp) for sp in -nsites:2:nsites])
 
     h_rep = represent(hssr, hamiltonian_proj) # DOES IT TAKE FERMION SIGN INTO ACCOUNT?
     return Matrix(h_rep)
@@ -117,9 +115,7 @@ function make_hubbard_onespecies(t::Real, tp::Real, U::Real, nsites::Integer)
         end
     end
 
-    #hss = HilbertSpaceSector(hs, (nsites, mod(nsites, 2) ))
-    hss = HilbertSpaceSector(hs, [nsites]  )
-    hssr = represent(hss)
+    hssr = represent(hs, [nsites])
 
     h_rep = represent(hssr, hamiltonian_proj) # DOES IT TAKE FERMION SIGN INTO ACCOUNT?
     return Matrix(h_rep)

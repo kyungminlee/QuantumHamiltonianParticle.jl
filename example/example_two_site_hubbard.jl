@@ -52,9 +52,7 @@ for bcol in UInt(0):UInt(1<<(2*nsites)-1)
     end
 end
 
-#hss = HilbertSpaceSector(hs, (nsites, mod(nsites, 2) ))
-hss = HilbertSpaceSector(hs, [(nsites, 0)])
-hssr = represent(hss)
+hssr = represent(hs, [(nsites, 0)])
 
 h_rep = represent(hssr, hamiltonian) # DOES IT TAKE FERMION SIGN INTO ACCOUNT?
 h_sp = Matrix(h_rep)

@@ -268,7 +268,6 @@ end
             @test out3a == out3b
         end
 
-        hilbert_space_sector = HilbertSpaceSector(hilbert_space, (2,0))
         opa = lad
         opb = make_projector_operator(lad)
         for bvec in rand(rng, get_basis_list(hsr), 5)

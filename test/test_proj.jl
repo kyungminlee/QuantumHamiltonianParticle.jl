@@ -272,9 +272,8 @@ end
             @test out3a == out3b == out3c
         end
 
-        hilbert_space_sector = HilbertSpaceSector(hilbert_space, (2,0))
-        opa = embed(hilbert_space_sector, lad)
-        opb = make_projector_operator(hilbert_space_sector, lad)
+        opa = embed(hilbert_space, lad)
+        opb = make_projector_operator(hilbert_space, lad)
         opc = make_projector_operator(opa)
         for bvec in rand(rng, get_basis_list(hsr), 5)
             out1a = Dict(collect(get_column_iterator(opa, bvec)))
