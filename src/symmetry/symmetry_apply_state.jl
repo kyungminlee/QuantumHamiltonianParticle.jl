@@ -7,7 +7,7 @@ function symmetry_apply_naive(
     occbin::BR,
     phase::S=one(Int)
 ) where {BR<:Unsigned, S<:Number}
-    nptls = speciescount(phs)
+    nptls = numspecies(phs)
     nsites = numsites(phs)
     lv = [Int[] for _ in 1:nptls]
     for iptl in 1:nptls
@@ -29,7 +29,7 @@ function symmetry_apply_v1(
     occbin::Unsigned,
     phase::S=one(Int)
 ) where {PS, BR<:Unsigned, QN, S<:Number}
-    nptls::Int = speciescount(phs)
+    nptls::Int = numspecies(phs)
     nsites::Int = numsites(phs)
     occbin2 = zero(BR)
     pshift = 0
@@ -75,7 +75,7 @@ function symmetry_apply(
     occbin::Unsigned,
     phase::S=one(Int)
 ) where {PS<:ParticleSector, BR<:Unsigned, QN, S<:Number}
-    nptls::Int = speciescount(phs)
+    nptls::Int = numspecies(phs)
     nsites::Int = numsites(phs)
     occbin2 = zero(BR)
     for iptl in 1:nptls

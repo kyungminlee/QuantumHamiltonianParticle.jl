@@ -158,7 +158,7 @@ function statevec2occmat(
     ps::ParticleHilbertSpace{PS, BR, QN},
     statevec::AbstractVector{<:Integer},
 )::Matrix{Int} where {PS, BR, QN}
-    nptls = speciescount(PS)
+    nptls = numspecies(PS)
     nsites = length(ps.sites)
     if length(statevec) != nsites
         throw(ArgumentError("Length of statevec does not match the number of sites"))
@@ -176,7 +176,7 @@ function statevec2locvec(
     statevec::AbstractVector{<:Integer},
 ) where {PS, BR, QN}
     nsites = length(phs.sites)
-    nptls = speciescount(PS)
+    nptls = numspecies(PS)
     occmat = statevec2occmat(phs, statevec)
     out = [Int[] for _ in 1:nptls]
     for iptl in 1:nptls, isite in 1:nsites
@@ -196,7 +196,7 @@ function occmat2occbin(
     phs::ParticleHilbertSpace{PS, BR, QN},
     occmat::AbstractMatrix{<:Integer},
 ) where {PS, BR, QN}
-    nptls = speciescount(PS)
+    nptls = numspecies(PS)
     nsites = length(phs.sites)
     size(occmat) != (nptls, nsites) && throw(ArgumentError("Wrong occmat size"))
     occbin = zero(BR)
@@ -217,7 +217,7 @@ function occmat2statevec(
     phs::ParticleHilbertSpace{PS, BR, QN},
     occmat::AbstractMatrix{<:Integer},
 ) where {PS, BR, QN}
-    nptls = speciescount(PS)
+    nptls = numspecies(PS)
     nsites = length(phs.sites)
     size(occmat) != (nptls, nsites) && throw(ArgumentError("Wrong occmat size"))
     out = Vector{Int}(undef, length(phs.sites))
@@ -241,7 +241,7 @@ function occmat2locvec(
     occmat::AbstractMatrix{<:Integer},
 ) where {PS, BR, QN}
     nsites = length(phs.sites)
-    nptls = speciescount(PS)
+    nptls = numspecies(PS)
     size(occmat) != (nptls, nsites) && throw(ArgumentError("Wrong occmat size"))
     out = [Int[] for _ in 1:nptls]
     for iptl in 1:nptls, isite in 1:nsites
@@ -282,7 +282,7 @@ function occbin2occmat(
     phs::ParticleHilbertSpace{PS, BR, QN},
     occbin::Unsigned,
 ) where {PS, BR, QN}
-    nptls = speciescount(PS)
+    nptls = numspecies(PS)
     nsites = length(phs.sites)
     occmat = Matrix{Int}(undef, (nptls, nsites))
     for isite in 1:nsites
@@ -328,7 +328,7 @@ function occbin2locvec(
     occbin::Unsigned,
 ) where {PS, BR, QN}
     nsites = length(phs.sites)
-    nptls = speciescount(PS)
+    nptls = numspecies(PS)
     out = [Int[] for _ in 1:nptls]
     for iptl in 1:nptls
         sizehint!(out[iptl], nsites)
@@ -353,7 +353,7 @@ function occbin2locvec!(
     occbin::Unsigned,
 ) where {PS, BR, QN}
     nsites = length(phs.sites)
-    nptls = speciescount(PS)
+    nptls = numspecies(PS)
     sbw::Int = bitwidth(PS)
     for iptl in 1:nptls
         pbw::Int = bitwidth(PS, iptl)
@@ -380,7 +380,7 @@ function locvec2occmat(
     particle_locations::AbstractVector{<:AbstractVector{<:Integer}},
 ) where {PS, BR, QN}
     nsites = length(phs.sites)
-    nptls = speciescount(PS)
+    nptls = numspecies(PS)
     if length(particle_locations) != nptls
         throw(ArgumentError("length of particle locations does not match the number of particles"))
     end
@@ -424,7 +424,7 @@ function locvec2occbin(
     phs::ParticleHilbertSpace{PS, BR, QN},
     particle_locations::AbstractVector{<:AbstractVector{<:Integer}},
 ) where {PS, BR, QN}
-    nptls = speciescount(PS)
+    nptls = numspecies(PS)
     if length(particle_locations) != nptls
         throw(ArgumentError("length of particle locations does not match the number of particles"))
     end

@@ -56,5 +56,7 @@ include("toolkit/toolkit.jl")
 
 include("io/prettyprint.jl")
 
+include("deprecated.jl")
+
 
 end # module

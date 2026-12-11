@@ -23,3 +23,4 @@ include("test_prettyprint.jl")
 
 include("test_spinless_fermion.jl")
 include("test_hubbard.jl")
+include("test_deprecated.jl")

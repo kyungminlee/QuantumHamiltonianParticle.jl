@@ -46,7 +46,6 @@ using QuantumHamiltonianParticle
             @test exchangesign(h, 1) == 1
             @test exchangesign(h, 2) == -1
             @test numspecies(h) == 2
-            @test speciescount(h) == 2
             @test getspecies(h, 1) == Boson{:m, 2}
             @test getspecies(h, 2) == Fermion{:f}
             @test getspeciesname(h, 1) == :m

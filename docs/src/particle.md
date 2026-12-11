@@ -51,9 +51,6 @@ julia> particle_sector = ParticleSector(electron_up, electron_dn);
 julia> numspecies(particle_sector)
 2
 
-julia> speciescount(particle_sector)
-2
-
 julia> getspecies(particle_sector)
 (Fermion{Symbol("e↑")}, Fermion{Symbol("e↓")})
 

@@ -125,7 +125,7 @@ get_site(hs::ParticleHilbertSpace, i::Integer) = hs.sites[i]
 
 for fname in [
     :exchangesign,
-    :numspecies, :speciescount, :getspecies, :getspeciesname,
+    :numspecies, :getspecies, :getspeciesname,
 ]
     @eval begin
         ($fname)(::Type{ParticleHilbertSpace{PS, BR, QN}}, args...) where {PS, BR, QN} = ($fname)(PS, args...)

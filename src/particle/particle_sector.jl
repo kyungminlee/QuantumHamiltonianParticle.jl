@@ -7,7 +7,7 @@ import QuantumHamiltonian.extract
 import QuantumHamiltonian.get_bitmask
 
 import QuantumHamiltonian.bitoffset
-export numspecies, speciescount, getspecies, getspeciesname
+export numspecies, getspecies, getspeciesname
 export findspeciesindex
 
 
@@ -65,15 +65,9 @@ end
 """
     numspecies(particle_sector)
 
-Return the number of particle species in the particle sector. Same as [`speciescount`](@ref).
+Return the number of particle species in the particle sector.
 """
 numspecies(::Type{PS}) where {PS<:ParticleSector} = tuplelength(_Particles(PS))
-"""
-    speciescount(particle_sector)
-
-Return the number of particle species in the particle sector. Same as [`numspecies`](@ref).
-"""
-speciescount(::Type{PS}) where {PS<:ParticleSector} = tuplelength(_Particles(PS))
 """
     getspecies(particle_sector)
     getspecies(particle_sector, index::Integer)
@@ -157,7 +151,7 @@ function get_bitmask(
     isite::Integer,
     ::Type{BR}=UInt,
 )::BR where {PS<:ParticleSector, BR<:Unsigned}
-    @boundscheck !(1<= iptl <= speciescount(PS)) && throw(BoundsError(PS.parameters, iptl))
+    @boundscheck !(1<= iptl <= numspecies(PS)) && throw(BoundsError(PS.parameters, iptl))
     bm = get_bitmask(PS, iptl, BR)
     sbw = bitwidth(PS)
     return bm << (sbw * (isite-1))
@@ -169,7 +163,7 @@ function get_bitmask(
     isites::AbstractVector{<:Integer},
     ::Type{BR}=UInt,
 )::BR where {PS<:ParticleSector, BR<:Unsigned}
-    nptls = speciescount(PS)
+    nptls = numspecies(PS)
     @boundscheck for iptl in iptls
         !(1 <= iptl <= nptls) && throw(BoundsError(PS.parameters, iptl))
     end
@@ -184,7 +178,7 @@ function get_bitmask(
     isites::AbstractVector{<:Integer},
     ::Type{BR}=UInt,
 )::BR where {PS<:ParticleSector, BR<:Unsigned}
-    @boundscheck !(1<= iptl <= speciescount(PS)) && throw(BoundsError(PS.parameters, iptl))
+    @boundscheck !(1<= iptl <= numspecies(PS)) && throw(BoundsError(PS.parameters, iptl))
     bm = get_bitmask(PS, iptl, BR)
     sbw = bitwidth(PS)
     return mapreduce(isite -> (bm << (sbw * (isite-1))), |, isites; init=zero(BR))
@@ -196,7 +190,7 @@ function get_bitmask(
     isite::Integer,
     ::Type{BR}=UInt,
 )::BR where {PS<:ParticleSector, BR<:Unsigned}
-    nptls = speciescount(PS)
+    nptls = numspecies(PS)
     @boundscheck for iptl in iptls
         !(1 <= iptl <= nptls) && throw(BoundsError(PS.parameters, iptl))
     end
@@ -294,7 +288,7 @@ function compress(
     occupancy::AbstractVector{<:Integer},
     ::Type{BR}=UInt,
 )::BR where {PS<:ParticleSector, BR<:Unsigned}
-    if length(occupancy) != speciescount(PS)
+    if length(occupancy) != numspecies(PS)
         throw(ArgumentError("length of occupancy vector should match the number of particles"))
     elseif sizeof(BR) * 8 < bitwidth(PS)
         throw(ArgumentError("type $BR is too short to represent the particle sector"))
@@ -310,7 +304,7 @@ end
 
 
 function extract(::Type{PS}, occbin::BR)::Vector{Int} where {PS<:ParticleSector, BR<:Unsigned}
-    nptls = speciescount(PS)
+    nptls = numspecies(PS)
     occ = Vector{Int}(undef, nptls)    
     species = getspecies(PS)
     for (i, p) in enumerate(species)
@@ -353,7 +347,7 @@ end
 
 for fname in [
     :exchangesign,
-    :numspecies, :speciescount, :getspecies, :getspeciesname,
+    :numspecies, :getspecies, :getspeciesname,
 ]
     @eval begin
         ($fname)(::PS, args...) where {PS<:ParticleSector} = ($fname)(PS, args...)

@@ -143,7 +143,7 @@ end
 
 for fname in [
     :exchangesign,
-    :numspecies, :speciescount, :getspecies, :getspeciesname,
+    :numspecies, :getspecies, :getspeciesname,
 ]
     @eval begin
         ($fname)(::Type{ParticleState{PS, BR, QN}}, args...) where {PS, BR, QN} = ($fname)(PS, args...)

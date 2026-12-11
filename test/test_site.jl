@@ -20,7 +20,6 @@ using QuantumHamiltonian
 
         @test qntype(state) == Tuple{Int, Int}
 
-        @test speciescount(state) == 2
         @test numspecies(state) == 2
 
         let state3 = ParticleState(p, "↑f", [0, 1])
@@ -61,7 +60,6 @@ using QuantumHamiltonian
                 @test extract(s, 0b110) == [2, 1]
 
                 @test numspecies(s) == 2
-                @test speciescount(s) == 2
                 @test getspecies(s, 1) == Boson{:m, 2}
                 @test getspecies(s, 2) == Fermion{:f}
                 @test getspeciesname(s, 1) == :m
@@ -122,7 +120,6 @@ using QuantumHamiltonian
                 @test extract(s, 0b110) == [2, 1]
 
                 @test numspecies(s) == 2
-                @test speciescount(s) == 2
                 @test getspecies(s, 1) == Boson{:m, 2}
                 @test getspecies(s, 2) == Fermion{:f}
                 @test getspeciesname(s, 1) == :m

@@ -78,7 +78,6 @@ end
     end
 
     @test numspecies(p) == 2
-    @test speciescount(p) == 2
     @test getspecies(p) == (Boson{:b,5}, Fermion{:f})
 
     @test getspeciesname(p, 1) == :b
