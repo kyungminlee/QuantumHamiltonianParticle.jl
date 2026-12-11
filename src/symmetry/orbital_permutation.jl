@@ -2,7 +2,6 @@ export OrbitalPermutation
 
 using GroupTools
 
-export OrbitalPermutation
 export orbitalpermutation
 
 """

@@ -6,6 +6,15 @@
 
 QuantumHamiltonianParticle extension to [`QuantumHamiltonian.jl`](https://github.com/kyungminlee/QuantumHamiltonian.jl).
 
+## Installation
+
+The package is registered in [KyungminLeeRegistry](https://github.com/kyungminlee/KyungminLeeRegistry.jl).
+
+```julia-repl
+pkg> registry add https://github.com/kyungminlee/KyungminLeeRegistry.jl.git
+pkg> add QuantumHamiltonianParticle
+```
+
 
 [docs-stable-img]: https://img.shields.io/badge/docs-stable-blue.svg
 [docs-stable-url]: http://kyungminlee.org/QuantumHamiltonianParticle.jl/stable

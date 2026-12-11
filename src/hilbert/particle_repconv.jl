@@ -24,26 +24,59 @@ export occvec2state
 export state2occbin
 export state2occvec
 
+"""
+    occbin2occvec(site::ParticleSite, occbin::Unsigned)
+
+Convert the occupation binary `occbin` of a single site to the occupation vector,
+whose `i`th element is the number of particles of the `i`th species.
+"""
 function occbin2occvec(ps::ParticleSite{PS, BR, QN}, occbin::Unsigned) where {PS, BR, QN}
     return extract(PS, occbin)
 end
 
+"""
+    occvec2occbin(site::ParticleSite, occvec::AbstractVector{<:Integer})
+
+Convert the occupation vector of a single site (number of particles of each species) to the occupation binary.
+"""
 function occvec2occbin(ps::ParticleSite{PS, BR, QN}, occarr::AbstractVector{<:Integer}) where {PS, BR, QN}
     return compress(PS, occarr, BR)
 end
 
+"""
+    state2occbin(site::ParticleSite, index::Integer)
+
+Return the occupation binary of the `index`th state of `site`.
+"""
 function state2occbin(ps::ParticleSite{PS, BR, QN}, index::Integer)::BR where {PS, BR, QN}
     return ps.states[index].occupancy_binary
 end
 
+"""
+    state2occvec(site::ParticleSite, index::Integer)
+
+Return the occupation vector (number of particles of each species) of the `index`th state of `site`.
+"""
 function state2occvec(ps::ParticleSite{PS, BR, QN}, index::Integer)::Vector{Int} where {PS, BR, QN}
     return extract(PS, ps.states[index].occupancy_binary)
 end
 
+"""
+    occbin2state(site::ParticleSite, occbin::Unsigned)
+
+Return the index of the state of `site` whose occupation binary is `occbin`.
+Throws `KeyError` if the site has no such state.
+"""
 function occbin2state(ps::ParticleSite{PS, BR, QN}, occbin::Unsigned)::Int where {PS, BR, QN}
     return ps.state_lookup[occbin]
 end
 
+"""
+    occvec2state(site::ParticleSite, occvec::AbstractVector{<:Integer})
+
+Return the index of the state of `site` whose occupation vector (number of particles of each species) is `occvec`.
+Throws `KeyError` if the site has no such state.
+"""
 function occvec2state(ps::ParticleSite{PS, BR, QN}, occarr::AbstractVector{<:Integer})::Int where {PS, BR, QN}
     return ps.state_lookup[compress(PS, occarr)]
 end
@@ -69,16 +102,37 @@ export locvec2occbin
 export locvec2statevec
 
 
+"""
+    statevec2occbin(phs::ParticleHilbertSpace, statevec)
+
+Convert a state vector to the occupation binary of the whole system.
+`statevec` is an `AbstractVector{<:Integer}` or a `CartesianIndex` whose `i`th element is the index of the state of site `i`.
+"""
 function statevec2occbin(phs::ParticleHilbertSpace, statevec::CartesianIndex)
     return statevec2occbin(phs, collect(statevec.I))
 end
 
 
+"""
+    statevec2occmat(phs::ParticleHilbertSpace, statevec)
+
+Convert a state vector to the occupation matrix, whose `(iptl, isite)` element is the
+number of particles of species `iptl` at site `isite`.
+`statevec` is an `AbstractVector{<:Integer}` or a `CartesianIndex` whose `i`th element is the index of the state of site `i`.
+"""
 function statevec2occmat(phs::ParticleHilbertSpace, statevec::CartesianIndex)
     return statevec2occmat(phs, collect(statevec.I))
 end
 
 
+"""
+    statevec2locvec(phs::ParticleHilbertSpace, statevec)
+
+Convert a state vector to the location vector: a vector with one element per species,
+each of which is the sorted vector of the sites of the particles of that species
+(a site appears as many times as its occupancy).
+`statevec` is an `AbstractVector{<:Integer}` or a `CartesianIndex` whose `i`th element is the index of the state of site `i`.
+"""
 function statevec2locvec(phs::ParticleHilbertSpace, statevec::CartesianIndex)
     return statevec2locvec(phs, collect(statevec.I))
 end
@@ -132,6 +186,12 @@ function statevec2locvec(
 end
 
 
+"""
+    occmat2occbin(phs::ParticleHilbertSpace, occmat::AbstractMatrix{<:Integer})
+
+Convert the occupation matrix (`occmat[iptl, isite]` is the number of particles of species `iptl` at site `isite`)
+to the occupation binary of the whole system.
+"""
 function occmat2occbin(
     phs::ParticleHilbertSpace{PS, BR, QN},
     occmat::AbstractMatrix{<:Integer},
@@ -147,6 +207,12 @@ function occmat2occbin(
 end
 
 
+"""
+    occmat2statevec(phs::ParticleHilbertSpace, occmat::AbstractMatrix{<:Integer})
+
+Convert the occupation matrix (`occmat[iptl, isite]` is the number of particles of species `iptl` at site `isite`)
+to the state vector, whose `i`th element is the index of the state of site `i`.
+"""
 function occmat2statevec(
     phs::ParticleHilbertSpace{PS, BR, QN},
     occmat::AbstractMatrix{<:Integer},
@@ -164,6 +230,12 @@ function occmat2statevec(
 end
 
 
+"""
+    occmat2locvec(phs::ParticleHilbertSpace, occmat::AbstractMatrix{<:Integer})
+
+Convert the occupation matrix (`occmat[iptl, isite]` is the number of particles of species `iptl` at site `isite`)
+to the location vector: for each species, the sorted vector of the sites of its particles.
+"""
 function occmat2locvec(
     phs::ParticleHilbertSpace{PS, BR, QN},
     occmat::AbstractMatrix{<:Integer},
@@ -179,6 +251,11 @@ function occmat2locvec(
 end
 
 
+"""
+    occbin2statevec(phs::ParticleHilbertSpace, occbin::Unsigned)
+
+Convert the occupation binary of the whole system to the state vector, whose `i`th element is the index of the state of site `i`.
+"""
 function occbin2statevec(
     phs::ParticleHilbertSpace{PS, BR, QN},
     occbin::Unsigned,
@@ -193,6 +270,14 @@ function occbin2statevec(
 end
 
 
+"""
+    occbin2occmat(phs::ParticleHilbertSpace, occbin::Unsigned)
+    occbin2occmat(phs::ParticleHilbertSpace, occbin::Unsigned, occmat::AbstractMatrix{<:Integer})
+
+Convert the occupation binary of the whole system to the occupation matrix,
+whose `(iptl, isite)` element is the number of particles of species `iptl` at site `isite`.
+If `occmat` is given, it is overwritten and returned.
+"""
 function occbin2occmat(
     phs::ParticleHilbertSpace{PS, BR, QN},
     occbin::Unsigned,
@@ -202,7 +287,7 @@ function occbin2occmat(
     occmat = Matrix{Int}(undef, (nptls, nsites))
     for isite in 1:nsites
         siteoccbin = (occbin & get_bitmask(phs, :, isite)) >> bitoffset(phs, isite)
-        extract(PS, siteoccbin, view(occmat, :, isite))
+        extract!(view(occmat, :, isite), PS, siteoccbin)
     end
     return occmat
 end
@@ -216,7 +301,7 @@ function occbin2occmat(
     nsites = length(phs.sites)
     for isite in 1:nsites
         siteoccbin = (occbin & get_bitmask(phs, :, isite)) >> bitoffset(phs, isite)
-        extract(PS, siteoccbin, view(occmat, :, isite))
+        extract!(view(occmat, :, isite), PS, siteoccbin)
     end
     return occmat
 end
@@ -231,6 +316,13 @@ function occbin2locvec_naive(
 end
 
 
+"""
+    occbin2locvec(phs::ParticleHilbertSpace, occbin::Unsigned)
+
+Convert the occupation binary of the whole system to the location vector:
+for each species, the sorted vector of the sites of its particles
+(a site appears as many times as its occupancy).
+"""
 function occbin2locvec(
     phs::ParticleHilbertSpace{PS, BR, QN},
     occbin::Unsigned,
@@ -275,6 +367,14 @@ function occbin2locvec!(
     return out
 end
 
+"""
+    locvec2occmat(phs::ParticleHilbertSpace, particle_locations)
+
+Convert the location vector to the occupation matrix.
+`particle_locations[iptl]` is the vector of the sites of the particles of species `iptl`, in any order.
+Returns `(occmat, sgn)`, where `occmat[iptl, isite]` is the number of particles of species `iptl` at site `isite`,
+and `sgn` is the sign (1 or -1) from bringing the locations of the fermions into ascending order.
+"""
 function locvec2occmat(
     phs::ParticleHilbertSpace{PS, BR, QN},
     particle_locations::AbstractVector{<:AbstractVector{<:Integer}},
@@ -313,6 +413,13 @@ function locvec2occbin_naive(
 end
 
 
+"""
+    locvec2occbin(phs::ParticleHilbertSpace, particle_locations)
+
+Convert the location vector to the occupation binary of the whole system.
+`particle_locations[iptl]` is the vector of the sites of the particles of species `iptl`, in any order.
+Returns `(occbin, sgn)`, where `sgn` is the sign (1 or -1) from bringing the locations of the fermions into ascending order.
+"""
 function locvec2occbin(
     phs::ParticleHilbertSpace{PS, BR, QN},
     particle_locations::AbstractVector{<:AbstractVector{<:Integer}},

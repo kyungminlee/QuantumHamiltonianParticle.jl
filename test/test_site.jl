@@ -81,6 +81,7 @@ using QuantumHamiltonian
             ParticleState(p, "↑f", [2, 1], (-1, 1)),
         ]
         site = ParticleSite(states)
+        @test_throws ArgumentError ParticleSite([states[1], states[2], states[1]])
 
         @test qntype(site) == Tuple{Int, Int}
         @test dimension(site) == 6

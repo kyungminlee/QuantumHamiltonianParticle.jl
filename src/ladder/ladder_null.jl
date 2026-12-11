@@ -1,6 +1,16 @@
 export ParticleLadderNull
 import LinearAlgebra
 
+"""
+    ParticleLadderNull{PS<:ParticleSector} <: AbstractParticleLadder{PS, Int}
+
+Zero operator of the particle sector `PS`.
+
+    ParticleLadderNull(particle_sector)
+    ParticleLadderNull{PS}()
+
+Create the zero operator. `particle_sector` is a [`ParticleSector`](@ref) or its type.
+"""
 struct ParticleLadderNull{PS<:ParticleSector} <:AbstractParticleLadder{PS, Int}
     ParticleLadderNull{PS}() where {PS} = new{PS}()
     ParticleLadderNull(::Type{PS}) where {PS} = new{PS}()

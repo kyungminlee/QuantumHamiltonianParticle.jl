@@ -29,25 +29,19 @@ using LinearAlgebra
     f_dag(i::Integer) = ParticleLadderUnit(particle_sector, 1, i, CREATION)
     f(i::Integer) = ParticleLadderUnit(particle_sector, 1, i, ANNIHILATION)
 
-    hopping_hamiltonian = embed(hilbert_space,
-        simplify(sum(
-            let j = mod(i, nsites) + 1
-                f_dag(i) * f(j) + f_dag(j) * f(i)
-            end
-                for i in 1:nsites
-        ))
-    )
+    hopping_hamiltonian = simplify(sum(
+        let j = mod(i, nsites) + 1
+            f_dag(i) * f(j) + f_dag(j) * f(i)
+        end
+            for i in 1:nsites
+    ))
 
-    interaction_hamiltonian = embed(hilbert_space,
-        simplify(sum(
-            let j = mod(i, nsites) + 1
-                f_dag(i) * f(i) * f_dag(j) * f(j)
-            end
-                for i in 1:nsites
-        ))
-    )
-    # @show hopping_hamiltonian
-    # @show interaction_hamiltonian
+    interaction_hamiltonian = simplify(sum(
+        let j = mod(i, nsites) + 1
+            f_dag(i) * f(i) * f_dag(j) * f(j)
+        end
+            for i in 1:nsites
+    ))
     hamiltonian = hopping_hamiltonian + interaction_hamiltonian
     hamiltonian = make_projector_operator(hamiltonian)
 
@@ -56,8 +50,6 @@ using LinearAlgebra
     v1[abs2.(v1) .< Base.rtoldefault(Float64)] .= 0
     @show v1
 
-    # @show isinvariant(hamiltonian)
-    # @show hamiltonian
 
     v2 = Float64[]
     for sic in get_irrep_components(ssymbed)
@@ -74,20 +66,4 @@ using LinearAlgebra
     dv = v1 - v2
     dv[abs2.(dv) .< 1E-16] .= 0
     @show dv
-
-    #=
-    for sic in get_irrep_components(ssymbed)
-        rhsr = symmetry_reduce(hsr, sic)
-        println("SIC: $(sic.normal.irrep_index) $(sic.rest.irrep_index)/$(sic.rest.irrep_component)")
-        for (j, (i, a)) in enumerate(zip(rhsr.basis_mapping_index, rhsr.basis_mapping_amplitude))
-            print(string(get_basis_state(hsr, j), base=2, pad=4), "\t")
-            if i <= 0
-                println(-1)
-            else
-                println(string(get_basis_state(rhsr, i), base=2, pad=4), "\t", a)
-            end
-        end
-        println()
-    end
-    =#
 end

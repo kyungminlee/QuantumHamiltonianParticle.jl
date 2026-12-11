@@ -1,5 +1,11 @@
 export tuplelength
 
+"""
+    tuplelength(t::Tuple)
+    tuplelength(::Type{<:Tuple})
+
+Return the number of elements of a tuple or of a tuple type of fixed length.
+"""
 tuplelength(::Type{<:NTuple{N, Any}}) where N = N
 tuplelength(::NTuple{N, Any}) where N = N
 
@@ -15,6 +21,12 @@ tupleone(::T) where {T<:Tuple} = ((one(S) for S in T.parameters)...,)
 export isparityodd
 
 # in utility
+"""
+    isparityodd(arr::AbstractVector)
+
+Return `true` if the number of inversions in `arr` (pairs `i < j` with `arr[j] < arr[i]`) is odd,
+i.e. if sorting `arr` requires an odd permutation.
+"""
 function isparityodd(arr::AbstractVector{T})::Bool where T
     n = length(arr)
     parity = false

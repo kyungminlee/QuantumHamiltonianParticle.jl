@@ -110,8 +110,6 @@ end
     @test compress(p, [2,1]) == 0b1010
     @test compress(p, [3,1]) == 0b1011
     @test_throws ArgumentError compress(p, [0,0,0])
-    # @test_throws ArgumentError compress(p, [-1,1])
-    # @test_throws ArgumentError compress(p, [8,1])
 
     @test get_occupancy(p, 1, 0b1011) == 3
     @test get_occupancy(p, 2, 0b1011) == 1
@@ -136,6 +134,5 @@ end
     end
 
     @test extract(p, 0b1010) == [2, 1]
-    # @test_throws ArgumentError extract(p, 0b1111)
     @test extract(p, 0b10000000) == [0, 0]
 end

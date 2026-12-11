@@ -191,7 +191,7 @@ function bitwidth(phs::ParticleHilbertSpace, isite::Integer)
     @inbounds return phs.bitwidths[end, isite]
 end
 
-function bitwidth(phs::ParticleHilbertSpace, iptl::Integer, isite::Integer)
+function bitwidth(phs::ParticleHilbertSpace{PS, BR, QN}, iptl::Integer, isite::Integer) where {PS, BR, QN}
     nptls = numspecies(phs)
     nsites = numsites(phs)
     @boundscheck !(1 <= iptl <= nptls) && throw(BoundsError(PS.parameters, iptl))
@@ -213,9 +213,6 @@ function bitoffset(phs::ParticleHilbertSpace{PS, BR, QN}, iptl::Integer, isite::
     @boundscheck !(1 <= isite <= nsites) && throw(BoundsError(phs.sites, isite))
     @inbounds return phs.bitoffsets[iptl, isite]
 end
-
-
-
 
 
 """
@@ -268,8 +265,6 @@ function get_bitmask(
     @boundscheck for isite in isites
         !(1 <= isite <= nsites) && throw(BoundsError(phs.sites, isite))
     end
-    # bm = get_bitmask(PS, iptl, BR)
-    # return mapreduce(isite -> (bm << phs.bitoffsets[isite]), |, isites; init=zero(BR))
     bm = zero(BR)
     for isite in isites
         @inbounds bm |= phs.bitmasks[iptl, isite]
@@ -292,7 +287,7 @@ function get_bitmask(
     for iptl in iptls
         @inbounds bm |= phs.bitmasks[iptl, isite]
     end
-    return bm    
+    return bm
 end
 
 function get_bitmask(
@@ -313,6 +308,38 @@ function get_bitmask(
     nsites = numsites(phs)
     @boundscheck !(1 <= isite <= nsites) && throw(BoundsError(phs.sites, isite))
     @inbounds return phs.bitmasks[end, isite]
+end
+
+function get_bitmask(
+    phs::ParticleHilbertSpace{PS, BR, QN},
+    iptls::AbstractVector{<:Integer},
+    ::Colon,
+)::BR where {PS, BR, QN}
+    nptls = numspecies(phs)
+    @boundscheck for iptl in iptls
+        !(1 <= iptl <= nptls) && throw(BoundsError(PS.parameters, iptl))
+    end
+    bm = zero(BR)
+    for iptl in iptls
+        @inbounds bm |= phs.bitmasks[iptl, end]
+    end
+    return bm
+end
+
+function get_bitmask(
+    phs::ParticleHilbertSpace{PS, BR, QN},
+    ::Colon,
+    isites::AbstractVector{<:Integer},
+)::BR where {PS, BR, QN}
+    nsites = numsites(phs)
+    @boundscheck for isite in isites
+        !(1 <= isite <= nsites) && throw(BoundsError(phs.sites, isite))
+    end
+    bm = zero(BR)
+    for isite in isites
+        @inbounds bm |= phs.bitmasks[end, isite]
+    end
+    return bm
 end
 
 function get_bitmask(

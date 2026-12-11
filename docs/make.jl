@@ -7,7 +7,6 @@ makedocs(
     sitename="QuantumHamiltonianParticle.jl",
     format=Documenter.HTML(prettyurls=!("local" in ARGS)),
     authors="Kyungmin Lee",
-    warnonly=[:missing_docs],
     checkdocs=:all,
     pages = [
         "Home" => "index.md",
@@ -18,7 +17,9 @@ makedocs(
     ]
 )
 
-deploydocs(;
-    repo="github.com/kyungminlee/QuantumHamiltonianParticle.jl.git",
-    devbranch="main"
-)
+if !("local" in ARGS)
+    deploydocs(;
+        repo="github.com/kyungminlee/QuantumHamiltonianParticle.jl.git",
+        devbranch="main"
+    )
+end

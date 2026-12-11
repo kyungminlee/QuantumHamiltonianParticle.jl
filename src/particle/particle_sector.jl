@@ -1,4 +1,4 @@
-export ParticleSector, ParticleIndex
+export ParticleSector
 
 import QuantumHamiltonian
 import QuantumHamiltonian.bitwidth
@@ -11,6 +11,25 @@ export numspecies, speciescount, getspecies, getspeciesname
 export findspeciesindex
 
 
+"""
+    ParticleSector{P, E, M, BW, BO}
+
+Ordered collection of particle species.
+`P` is the tuple type of the species. The remaining parameters are derived from `P` and cached:
+exchange signs `E`, maximum occupancies `M`, bit widths `BW` and bit offsets `BO` of the species within a site.
+A particle sector carries no data; functions that take a particle sector accept either an instance or its type.
+
+    ParticleSector(particles::AbstractParticle...)
+    ParticleSector(particles::Tuple{Vararg{AbstractParticle}})
+    ParticleSector(::Type{<:Tuple{Vararg{AbstractParticle}}})
+
+Create a particle sector out of the given species.
+
+# Example
+```
+ParticleSector(Fermion("e↑"), Fermion("e↓"), Boson("m", 3))
+```
+"""
 struct ParticleSector{
     P<:Tuple{Vararg{AbstractParticle}},
     # Cache Info
@@ -43,12 +62,33 @@ end
 @inline _BitOffsets(::Type{<:ParticleSector{P, E, M, BW, BO}}) where {P, E, M, BW, BO} = BO
 
 
+"""
+    numspecies(particle_sector)
+
+Return the number of particle species in the particle sector. Same as [`speciescount`](@ref).
+"""
 numspecies(::Type{PS}) where {PS<:ParticleSector} = tuplelength(_Particles(PS))
+"""
+    speciescount(particle_sector)
+
+Return the number of particle species in the particle sector. Same as [`numspecies`](@ref).
+"""
 speciescount(::Type{PS}) where {PS<:ParticleSector} = tuplelength(_Particles(PS))
+"""
+    getspecies(particle_sector)
+    getspecies(particle_sector, index::Integer)
+
+Return the tuple of particle types in the particle sector, or the `index`th particle type.
+"""
 getspecies(::Type{PS}) where {PS<:ParticleSector} = tuple(_Particles(PS).parameters...)
 getspecies(::Type{PS}, index::Integer) where {PS<:ParticleSector} = _Particles(PS).parameters[index]
 getspeciesname(::Type{PS}, index::Integer) where {PS<:ParticleSector} = getspecies(PS, index).parameters[1]::Symbol
 
+"""
+    findspeciesindex(particle_sector, name::Symbol)
+
+Return the index of the species named `name` in the particle sector, or -1 if there is no such species.
+"""
 findspeciesindex(::PS, args...) where {PS<:ParticleSector} = findspeciesindex(PS, args...)
 
 function findspeciesindex(::Type{PS}, name::Symbol) where {PS<:ParticleSector}
@@ -102,17 +142,6 @@ function get_bitmask(::Type{PS}, iptl::Integer, ::Type{BR}=UInt)::BR where {PS<:
     return make_bitmask(offset + bitwidth(PS, iptl), offset, BR)
 end
 
-# function get_bitmask(
-#     ::Type{PS},
-#     iptl::Integer,
-#     isite::Integer,
-#     ::Type{BR}=UInt,
-# )::BR where {PS<:ParticleSector, BR<:Unsigned}
-#     offset = bitoffset(PS, iptl)
-#     bm = make_bitmask(offset + bitwidth(PS, iptl), offset, BR)
-#     sbw = bitwidth(PS)
-#     return bm << (sbw*(isite-1))
-# end
 
 """
     get_bitmask(phs, [iptl, isite])
@@ -120,6 +149,7 @@ end
 Get the bit mask for the particles `iptl` at sites `isite`.
 `iptl` or `isite` can either be integer, a vector of integers, or colon `:`.
 Bitwise or is taken over list of iptl.
+For a particle sector, which has no fixed number of sites, only `iptl` can be a colon.
 """
 function get_bitmask(
     ::Type{PS},
@@ -173,6 +203,26 @@ function get_bitmask(
     bm = mapreduce(iptl -> get_bitmask(PS, iptl, BR), |, iptls; init=zero(BR))
     sbw = bitwidth(PS)
     return bm << (sbw * (isite-1))
+end
+
+function get_bitmask(
+    ::Type{PS},
+    ::Colon,
+    isite::Integer,
+    ::Type{BR}=UInt,
+)::BR where {PS<:ParticleSector, BR<:Unsigned}
+    return get_bitmask(PS, BR) << (bitwidth(PS) * (isite-1))
+end
+
+function get_bitmask(
+    ::Type{PS},
+    ::Colon,
+    isites::AbstractVector{<:Integer},
+    ::Type{BR}=UInt,
+)::BR where {PS<:ParticleSector, BR<:Unsigned}
+    bm = get_bitmask(PS, BR)
+    sbw = bitwidth(PS)
+    return mapreduce(isite -> (bm << (sbw * (isite-1))), |, isites; init=zero(BR))
 end
 
 
@@ -252,8 +302,6 @@ function compress(
     out = zero(BR)
     offset = 0
     for (p, n) in zip(getspecies(PS), occupancy)
-        # n < 0 && throw(ArgumentError("occupancy should be non-negative"))
-        # n > maxoccupancy(p) && throw(ArgumentError("occupancy ($n) should be no greater than the maxoccupancy of particle ($p)"))
         out |= BR(n) << offset
         offset += bitwidth(p)
     end
@@ -331,29 +379,3 @@ for fname in [
 end
 
 
-# # Mainly for the ladder operators
-# struct ParticleIndex{P<:ParticleSector}
-#     index::Int
-
-#     function ParticleIndex(::Type{P}, index::Integer) where {P<:ParticleSector}
-#         NP = num_particle_species(P)
-#         (0 < index <= NP) || throw(ArgumentError("index should be 0 < index <= NP"))
-#         new{P}(index)
-#     end
-
-#     ParticleIndex(::P, args...) where {P<:ParticleSector} = ParticleIndex(P, args...)
-# end
-
-
-# Base.convert(::Type{T}, pi::ParticleIndex) where {T<:Integer} = convert(T, pi.index)
-
-
-# Base.isless(lhs::ParticleIndex{P}, rhs::ParticleIndex{P}) where P = Base.isless(lhs.index, rhs.index)
-# Base.:(==)(lhs::ParticleIndex{P}, rhs::ParticleIndex{P}) where P = lhs.index == rhs.index
-
-
-# getspecies(p::ParticleIndex{P}) where {P<:ParticleSector} = P.parameters[1].parameters[p.index]
-# getspeciesname(p::ParticleIndex{P}) where {P<:ParticleSector} = getspecies(p).parameters[1]
-# bitwidth(p::ParticleIndex{P}) where {P<:ParticleSector} = bitwidth(P, p.index)
-# bitoffset(p::ParticleIndex{P}) where {P<:ParticleSector} = bitoffset(P, p.index)
-# get_bitmask(p::ParticleIndex{P}) where {P<:ParticleSector} = get_bitmask(P, p.index)

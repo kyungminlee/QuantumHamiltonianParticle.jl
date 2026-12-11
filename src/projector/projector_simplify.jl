@@ -22,7 +22,7 @@ end
 
 
 function QuantumHamiltonian.simplify(
-    x::ParticleProjectorUnitOperator{BR, S},
+    x::ParticleProjectorUnitOperator{BR, S};
     tol::Real=Base.rtoldefault(real(S))
 ) where {BR, S}
     if isapprox(x.amplitude, zero(S); atol=tol)
@@ -37,15 +37,17 @@ function QuantumHamiltonian.simplify(
 end
 
 
+QuantumHamiltonian.simplify(x::ParticleProjectorUnitOperator, tol::Real) = simplify(x; tol=tol)
+
+
 function QuantumHamiltonian.simplify(
     x::ParticleProjectorSumOperator{BR, S};
     tol::Real=Base.rtoldefault(real(S))
 ) where {BR, S}
     PPUO = ParticleProjectorUnitOperator{BR, S}
-    PPSO = ParticleProjectorSumOperator{BR, S}
 
-    terms::Vector{PPUO} = filter(x -> !iszero(x), simplify.(x.terms))
-    isempty(terms) && return zero(PPUO)
+    terms::Vector{PPUO} = filter(x -> !iszero(x), simplify.(x.terms; tol=tol))
+    isempty(terms) && return NullOperator()
 
     sort!(terms; lt=isless)
     new_terms = PPUO[]

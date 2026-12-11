@@ -16,6 +16,7 @@ using QuantumHamiltonianParticle
         @test iszero(nop1)
         @test adjoint(nop1) == nop1
         @test ishermitian(nop1)
+        @test nop1 + nop2 == nop1
     end
 
     @testset "unit" begin
@@ -221,7 +222,6 @@ using QuantumHamiltonianParticle
     end
 
     @testset "with Hilbert" begin
-        # p = ParticleSector(Boson(:m, 2), Fermion(:f))
 
         site = ParticleSite([
             ParticleState(p, "__", [0, 0], (0, 0)),

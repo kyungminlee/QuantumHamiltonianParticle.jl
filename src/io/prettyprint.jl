@@ -2,7 +2,27 @@ import QuantumHamiltonian.prettyprintln
 export prettyprint
 export prettyprintln
 
-prettyprintln(xs...) = prettyprintln(stdout::IO, xs...)
+"""
+    prettyprintln([io::IO=stdout], op)
+    prettyprintln([io::IO=stdout], op::AbstractParticleProjectorOperator, prefix::AbstractString)
+
+Print `op` to `io` in a human-readable form, followed by a newline.
+Ladder operators are printed as by [`prettyprint`](@ref).
+Projector operators are printed as a multi-line listing of their bit masks and
+amplitudes in binary, with every line preceded by `prefix`.
+"""
+function prettyprintln(arg::AbstractParticleProjectorOperator, prefix::AbstractString)
+    return prettyprintln(stdout, arg, prefix)
+end
+
+"""
+    prettyprint([io::IO=stdout], op::AbstractParticleLadder)
+
+Print the ladder operator `op` to `io` in a compact one-line form, without a trailing newline.
+An annihilation operator of species `f` at orbital `i` is printed as `ψ(f,i)`,
+and the corresponding creation operator as `ψ†(f,i)`.
+Factors of a product are joined by `⋅`, and terms of a sum are printed as `(amplitude)⋅product` joined by ` + `.
+"""
 prettyprint(xs...) = prettyprint(stdout::IO, xs...)
 
 function prettyprint(io::IO, arg::ParticleLadderUnit{PS, PI, OI}) where {PS, PI, OI}

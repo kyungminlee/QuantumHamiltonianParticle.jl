@@ -3,6 +3,18 @@ export ParticleLadderProduct
 import LinearAlgebra
 import QuantumHamiltonian.isequiv
 
+"""
+    ParticleLadderProduct{PS, P, O} <: AbstractParticleLadder{PS, Int}
+
+Product of ladder operators. The product of no factors is the identity operator.
+
+    ParticleLadderProduct(factors::AbstractVector{ParticleLadderUnit{PS, P, O}})
+
+Create the product of `factors`, in the given order (the last factor acts first).
+
+# Fields
+- `factors::Vector{ParticleLadderUnit{PS, P, O}}`
+"""
 struct ParticleLadderProduct{PS, P, O}<:AbstractParticleLadder{PS, Int}
     factors::Vector{ParticleLadderUnit{PS, P, O}}
     function ParticleLadderProduct(
@@ -34,30 +46,6 @@ function Base.isless(lhs::ParticleLadderProduct{PS, P, O}, rhs::ParticleLadderPr
     return (ll == lr) ? Base.isless(lhs.factors, rhs.factors) : isless(ll, lr)
 end
 
-# function isless_localnormalorder(lhs::ParticleLadderProduct{PS, P, O}, rhs::ParticleLadderProduct{PS, P, O}) where {PS, P, O}
-#     ll = length(lhs.factors)
-#     lr = length(rhs.factors)
-#     return (ll == lr) ? isless_localnormalorder(lhs.factors, rhs.factors) : isless(ll, lr)
-# end
-
-# function isless_normalorder(lhs::ParticleLadderProduct{PS, P, O}, rhs::ParticleLadderProduct{PS, P, O}) where {PS, P, O}
-#     ll = length(lhs.factors)
-#     lr = length(rhs.factors)
-#     return (ll == lr) ? isless_normalorder(lhs.factors, rhs.factors) : isless(ll, lr)
-# end
-
-# function isless_localnormalorder(
-#     lhs::Pair{ParticleLadderProduct{PS, P, O}, A},
-#     rhs::Pair{ParticleLadderProduct{PS, P, O}, B},
-# ) where {PS, P, O, A, B}
-#     return isless_localnormalorder(lhs[1], rhs[1])
-# end
-
-# function isless_normalorder(lhs::ParticleLadderProduct{PS, P, O}, rhs::ParticleLadderProduct{PS, P, O}) where {PS, P, O}
-#     ll = length(lhs.factors)
-#     lr = length(rhs.factors)
-#     return (ll == lr) ? isless_normalorder(lhs.factors, rhs.factors) : isless(ll, lr)
-# end
 
 function Base.adjoint(arg::ParticleLadderProduct{PS, P, O}) where {PS, P, O}
     return ParticleLadderProduct([adjoint(f) for f in reverse(arg.factors)])

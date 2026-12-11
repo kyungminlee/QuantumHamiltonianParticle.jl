@@ -37,5 +37,27 @@ using QuantumHamiltonian
         val = cdag(1,"x") * c(2,"y")*2 - cdag(1,"z")*1.0
         prettyprint(buf, val)
         @test String(take!(buf)) == "(2.0)⋅ψ†(f,x)⋅ψ(b,y) + (-1.0)⋅ψ†(f,z)"
+        prettyprintln(buf, val)
+        @test String(take!(buf)) == "(2.0)⋅ψ†(f,x)⋅ψ(b,y) + (-1.0)⋅ψ†(f,z)\n"
+    end
+
+    @testset "sum from pairs" begin
+        t1 = cdag(1,"x") * c(2,"y")
+        t2 = cdag(1,"z") * c(2,"y")
+        @test ParticleLadderSum(t1 => 2.0, t2 => -1.0) == ParticleLadderSum([t1 => 2.0, t2 => -1.0])
+        @test ParticleLadderSum(t1 => 2.0) == ParticleLadderSum([t1 => 2.0])
+        @test_throws MethodError ParticleLadderSum()
+    end
+
+    @testset "projector" begin
+        op = ParticleProjectorUnitOperator(0b0011, 0b0001, 0b0010, 0b0000, 2.0)
+        prettyprintln(buf, op)
+        out = String(take!(buf))
+        @test startswith(out, "ParticleProjectorUnitOperator\n")
+        @test occursin("amplitude     : 2.0", out)
+        prettyprintln(buf, op, "> ")
+        @test all(startswith("> "), split(String(take!(buf)), "\n"; keepempty=false))
+        @test hasmethod(prettyprintln, Tuple{typeof(op), String})
+        @test !hasmethod(prettyprintln, Tuple{Int, Int})
     end
 end

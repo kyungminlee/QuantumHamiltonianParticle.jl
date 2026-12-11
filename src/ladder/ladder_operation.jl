@@ -18,25 +18,25 @@ Base.:(*)(lhs::ParticleLadderNull, rhs::Number) = lhs
 Base.:(*)(lhs::Number, rhs::ParticleLadderNull) = rhs
 Base.:(/)(lhs::ParticleLadderNull, rhs::Number) = lhs
 Base.:(\)(lhs::Number, rhs::ParticleLadderNull) = rhs
-Base.:(//)(lhs::ParticleLadderNull, rhs::Number) = lhs
+Base.:(//)(lhs::ParticleLadderNull, rhs::Union{Real, Complex}) = lhs
 
 Base.:(*)(lhs::ParticleLadderUnit, rhs::Number) = ParticleLadderSum([ParticleLadderProduct([lhs]) => rhs])
 Base.:(*)(lhs::Number, rhs::ParticleLadderUnit) = ParticleLadderSum([ParticleLadderProduct([rhs]) => lhs])
 Base.:(/)(lhs::ParticleLadderUnit, rhs::Number) = ParticleLadderSum([ParticleLadderProduct([lhs]) => inv(rhs)])
 Base.:(\)(lhs::Number, rhs::ParticleLadderUnit) = ParticleLadderSum([ParticleLadderProduct([rhs]) => inv(lhs)])
-Base.:(//)(lhs::ParticleLadderUnit, rhs::Number) = ParticleLadderSum([ParticleLadderProduct([lhs]) => 1//rhs])
+Base.:(//)(lhs::ParticleLadderUnit, rhs::Union{Real, Complex}) = ParticleLadderSum([ParticleLadderProduct([lhs]) => 1//rhs])
 
 Base.:(*)(lhs::ParticleLadderProduct, rhs::Number) = ParticleLadderSum([lhs => rhs])
 Base.:(*)(lhs::Number, rhs::ParticleLadderProduct) = ParticleLadderSum([rhs => lhs])
 Base.:(/)(lhs::ParticleLadderProduct, rhs::Number) = ParticleLadderSum([lhs => inv(rhs)])
 Base.:(\)(lhs::Number, rhs::ParticleLadderProduct) = ParticleLadderSum([rhs => inv(lhs)])
-Base.:(//)(lhs::ParticleLadderProduct, rhs::Number) = ParticleLadderSum([lhs => 1//rhs])
+Base.:(//)(lhs::ParticleLadderProduct, rhs::Union{Real, Complex}) = ParticleLadderSum([lhs => 1//rhs])
 
 Base.:(*)(lhs::ParticleLadderSum, rhs::Number) = ParticleLadderSum([(t => a * rhs) for (t, a) in lhs.terms])
 Base.:(*)(lhs::Number, rhs::ParticleLadderSum) = ParticleLadderSum([(t => lhs * a) for (t, a) in rhs.terms])
 Base.:(/)(lhs::ParticleLadderSum, rhs::Number) = ParticleLadderSum([(t => a / rhs) for (t, a) in lhs.terms])
 Base.:(\)(lhs::Number, rhs::ParticleLadderSum) = ParticleLadderSum([(t => lhs \ a) for (t, a) in rhs.terms])
-Base.:(//)(lhs::ParticleLadderSum, rhs::Number) = ParticleLadderSum([(t => a // rhs) for (t, a) in lhs.terms])
+Base.:(//)(lhs::ParticleLadderSum, rhs::Union{Real, Complex}) = ParticleLadderSum([(t => a // rhs) for (t, a) in lhs.terms])
 
 
 # 2b. Complex
@@ -97,6 +97,7 @@ end
 Base.:(+)(lhs::Number, rhs::ParticleLadderNull) = lhs
 Base.:(+)(lhs::ParticleLadderNull, rhs::Number) = rhs
 
+Base.:(+)(lhs::ParticleLadderNull{PS}, rhs::ParticleLadderNull{PS}) where {PS} = lhs
 Base.:(+)(lhs::AbstractParticleLadder{PS, S}, rhs::ParticleLadderNull{PS}) where {PS, S} = lhs
 Base.:(+)(lhs::ParticleLadderNull{PS}, rhs::AbstractParticleLadder{PS, S}) where {PS, S} = rhs
 

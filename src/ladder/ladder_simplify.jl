@@ -1,28 +1,18 @@
 export normal_order, simplify
-export unify_type
 
 import QuantumHamiltonian.simplify
 
-# struct LocalNormalOrdering <: Ordering end
-# struct NormalOrdering <: Ordering end
 
-# function lt(
-#     ::LocalNormalOrdering,
-#     a::ParticleLadderUnit{PS, PI, OI},
-#     b::ParticleLadderUnit{PS, PI, OI})
-#     isless_localnormalorder(a, b)
-# end
+"""
+    normal_order(arg::ParticleLadderSum)
 
-# struct NormalOrdering{BaseOrdering<:Ordering} <: Ordering end
-
-# function Base.lt(
-#     ::NormalOrdering{BaseOrdering},
-#     a::ParticleLadderUnit{PS, PI, OI},
-#     b::ParticleLadderUnit{PS, PI, OI},
-# ) where {BaseOrdering, PS, PI, OI}
-#     return isless_normalordering(a,b)
-# end
-
+Bring every term of `arg` into normal order, using the (anti)commutation relations of the ladder operators.
+In a normal ordered product, all creation operators are to the left of all annihilation operators;
+creation operators are sorted by increasing particle index and then increasing orbital,
+and annihilation operators in the opposite order.
+A product containing the same ladder operator of a species of maximum occupancy 1 twice in a row vanishes.
+Terms with identical products are not merged; use `simplify` for that.
+"""
 function normal_order(arg::ParticleLadderSum{PS, P, O, S})::ParticleLadderSum{PS, P, O, S} where {PS, P, O, S}
     isempty(arg.terms) && return arg
     dirty = true

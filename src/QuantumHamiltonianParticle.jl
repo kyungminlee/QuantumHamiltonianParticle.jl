@@ -1,3 +1,14 @@
+"""
+    QuantumHamiltonianParticle
+
+Extension of `QuantumHamiltonian` for systems of fermions, bosons, hardcore bosons and spins
+in the occupation number representation.
+Provides particle sectors ([`ParticleSector`](@ref)), sites and Hilbert spaces with occupation
+basis ([`ParticleSite`](@ref), [`ParticleHilbertSpace`](@ref)), ladder operators
+([`ParticleLadderUnit`](@ref), [`ParticleLadderProduct`](@ref), [`ParticleLadderSum`](@ref)),
+and their bitwise representation ([`ParticleProjectorUnitOperator`](@ref),
+[`ParticleProjectorSumOperator`](@ref)).
+"""
 module QuantumHamiltonianParticle
 
 using QuantumHamiltonian

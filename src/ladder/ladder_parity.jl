@@ -18,9 +18,10 @@ end
 
 
 """
-    get_fermion_parity(phs, op, bvec)
+    get_fermion_parity(op, bvec)
 
-Get the fermion parity (0 or 1) for when op is applied to bvec.
+Get the fermion parity (0 or 1) for when op is applied to bvec,
+with the bit layout of the particle sector of op (every site holding all species).
 """
 function get_fermion_parity(
     op::ParticleLadderUnit{PS, <:Integer, <:Integer},

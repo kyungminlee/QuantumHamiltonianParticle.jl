@@ -55,14 +55,18 @@ using QuantumHamiltonianParticle
     end
 
     @test bitwidth(hilbert) == 9
+    @test bitwidth(hilbert, 1) == 3
+    @test bitwidth(hilbert, 1, 1) == 2
+    @test bitwidth(hilbert, 2, 1) == 1
+    @test_throws BoundsError bitwidth(hilbert, 8)
+    @test_throws BoundsError bitwidth(hilbert, 3, 1)
+    @test_throws BoundsError bitwidth(hilbert, 1, 8)
 
     @testset "bitoffset" begin
         @test bitoffset(hilbert, 1, 1) == 0
         @test bitoffset(hilbert, 2, 1) == 2
         @test bitoffset(hilbert, 1, 2) == 3
         @test bitoffset(hilbert, 2, 2) == 5
-        # @test bitoffset(hilbert, 1) == 0
-        # @test bitoffset(hilbert, 2) == 3
     end
 
     @testset "get_bitmask" begin
@@ -74,9 +78,12 @@ using QuantumHamiltonianParticle
         @test get_bitmask(hilbert, 1, :) == 0b011011011
         @test get_bitmask(hilbert, :, :) == 0b111111111
         @test get_bitmask(hilbert, :, 2) == 0b000111000
-        # @test get_bitmask(hilbert, :, [2,3]) == 0b000111111000
 
-        # TODO(kyungminlee 20200917) tests for colon and vector
+        @test get_bitmask(hilbert, :, [2,3]) == 0b111111000
+        @test get_bitmask(hilbert, [1], :)   == 0b011011011
+        @test get_bitmask(hilbert, [1,2], :) == 0b111111111
+        @test_throws BoundsError get_bitmask(hilbert, :, [2,8])
+        @test_throws BoundsError get_bitmask(hilbert, [1,3], :)
 
         @test get_bitmask(hilbert, 1, [2,3])    == 0b011011000
         @test get_bitmask(hilbert, [1], 2)      == 0b000011000
@@ -104,11 +111,8 @@ using QuantumHamiltonianParticle
         @test get_bitmask(p, 1, 2) == 0b000011000
         @test get_bitmask(p, 2, 2) == 0b000100000
 
-        # @test get_bitmask(p, 1, :) == 0b011011011
-        # @test get_bitmask(p, :, :) == 0b111111111
-        # @test get_bitmask(p, :, 2) == 0b000111000
-        # @test get_bitmask(p, :, [2,3]) == 0b000111111000
-        # TODO(kyungminlee 20200917) tests for colon and vector
+        @test get_bitmask(p, :, 2) == 0b000111000
+        @test get_bitmask(p, :, [2,3]) == 0b111111000
 
         @test get_bitmask(p, 1, [2,3])    == 0b011011000
         @test get_bitmask(p, [1], 2)      == 0b000011000
@@ -118,10 +122,8 @@ using QuantumHamiltonianParticle
         @test get_bitmask(p) == 0b000000111
 
         @test_throws BoundsError get_bitmask(p, 3, 1)
-        # @test_throws BoundsError get_bitmask(p, 1, 8)
 
         @test_throws BoundsError get_bitmask(p, 3, [1,2])
-        # @test_throws BoundsError get_bitmask(p, [1,2], 8)
     
         @test get_parity_bitmask(p, 2, 3) == 0b000100100  # parity bits for fermions
         @test get_parity_bitmask(p, 1, 3) == 0b000000000  # nothing for bosons

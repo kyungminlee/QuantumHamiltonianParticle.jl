@@ -14,13 +14,11 @@ function symmetry_apply_naive(
         sizehint!(lv[iptl], nsites)
     end
     occbin2locvec!(lv, phs, occbin)
-    # lv = occbin2locvec(phs, occbin)
     for iptl in 1:nptls
         for j in 1:length(lv[iptl])
             lv[iptl][j] = permutation(lv[iptl][j])
         end
     end
-    # lv2 = [permutation.(x) for x in lv] # per particle
     occbin2, sgn = locvec2occbin(phs, lv)
     return (occbin2, sgn*phase)
 end
@@ -36,8 +34,6 @@ function symmetry_apply_v1(
     occbin2 = zero(BR)
     pshift = 0
     for iptl in 1:nptls
-        # pbw::Int = bitwidth(PS, iptl) # Keep this line for debugging purpose
-        # pbm::BR = make_bitmask(pbw, BR) # Keep this line for debugging purpose
         pbw::Int = bitwidth(phs, iptl, 1)
         pbm::BR = get_bitmask(phs, iptl, 1) >> bitoffset(phs, iptl, 1)
         p_occbin2 = zero(BR)
@@ -92,7 +88,6 @@ function symmetry_apply(
             for isite in nsites:-1:1 # this order because of the fermion convention
                 jsite = permutation(isite)
                 occ = ((occbin & get_bitmask(phs, iptl, isite)) >> bitoffset(phs, iptl, isite))
-                # @assert iszero(occ) || isone(occ)
                 if !iszero(occ)
                     p = count_ones(occbin2 & get_parity_bitmask(phs, iptl, jsite))
                     if !iszero(p % 2)

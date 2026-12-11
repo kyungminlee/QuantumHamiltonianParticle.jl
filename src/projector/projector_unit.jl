@@ -1,8 +1,38 @@
 export AbstractParticleProjectorOperator
 export ParticleProjectorUnitOperator
 
+"""
+    AbstractParticleProjectorOperator{BR<:Unsigned, S<:Number} <: AbstractOperator{S}
+
+Abstract supertype of particle operators in the bitwise representation, acting on occupation
+binaries of type `BR` with amplitudes of type `S`:
+[`ParticleProjectorUnitOperator`](@ref) and [`ParticleProjectorSumOperator`](@ref).
+"""
 abstract type AbstractParticleProjectorOperator{BR<:Unsigned, S<:Number}<:AbstractOperator{S} end
 
+"""
+    ParticleProjectorUnitOperator{BR<:Unsigned, S<:Number} <: AbstractParticleProjectorOperator{BR, S}
+
+Operator which maps a basis state whose bits within `bitmask` equal `bitcol` to the state
+where those bits are replaced by `bitrow`, and annihilates every other basis state.
+The matrix element is `amplitude`, multiplied by -1 if the state has an odd number of
+set bits within `parity_bitmask` (the fermion sign).
+
+    ParticleProjectorUnitOperator(bitmask::BR, bitrow::BR, bitcol::BR, parity_bitmask::BR, amplitude::S)
+    ParticleProjectorUnitOperator{BR, S}(bitmask, bitrow, bitcol, parity_bitmask, amplitude)
+    ParticleProjectorUnitOperator{BR, S}(amplitude::Number)
+
+Create a projector operator. The last form creates `amplitude` times the identity.
+Throws `ArgumentError` if `bitrow` or `bitcol` has a set bit outside `bitmask`,
+or if `bitmask` and `parity_bitmask` overlap.
+
+# Fields
+- `bitmask::BR`
+- `bitrow::BR`
+- `bitcol::BR`
+- `parity_bitmask::BR`
+- `amplitude::S`
+"""
 struct ParticleProjectorUnitOperator{BR<:Unsigned, S<:Number}<:AbstractParticleProjectorOperator{BR, S}
     bitmask::BR
     bitrow::BR
@@ -129,7 +159,7 @@ function Base.:(/)(lhs::ParticleProjectorUnitOperator, rhs::Number)
     return ParticleProjectorUnitOperator(lhs.bitmask, lhs.bitrow, lhs.bitcol, lhs.parity_bitmask, lhs.amplitude / rhs)
 end
 
-function Base.:(//)(lhs::ParticleProjectorUnitOperator, rhs::Number)
+function Base.:(//)(lhs::ParticleProjectorUnitOperator, rhs::Union{Real, Complex})
     return ParticleProjectorUnitOperator(lhs.bitmask, lhs.bitrow, lhs.bitcol, lhs.parity_bitmask, lhs.amplitude // rhs)
 end
 
@@ -166,7 +196,6 @@ end
 function Base.:(^)(x::ParticleProjectorUnitOperator, y::Integer)
     y < 0 && throw(ArgumentError("power cannot be negative"))
     out = one(x)
-    z = x
     while y > 0
         (y & 1 != 0) && (out *= x)
         iszero(out) && return zero(out)

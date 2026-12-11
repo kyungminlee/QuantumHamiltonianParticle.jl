@@ -1,7 +1,7 @@
 name = "QuantumHamiltonianParticle"
 uuid = "e0af54e9-8e56-4866-a784-1fe532970838"
 authors = ["Kyungmin Lee <kyungmin.lee.42@gmail.com>"]
-version = "0.1.14"
+version = "0.2.0"
 
 [deps]
 GroupTools = "fdaa9585-3dec-4727-b9cf-4a8cf08d7ff9"
@@ -14,7 +14,7 @@ GroupTools = "0.7"
 julia = "1.10"
 LatticeTools = "0.11, 0.12, 0.13"
 LinearAlgebra = "1"
-QuantumHamiltonian = "0.18, 0.19"
+QuantumHamiltonian = "0.20"
 Random = "1"
 Test = "1"
 

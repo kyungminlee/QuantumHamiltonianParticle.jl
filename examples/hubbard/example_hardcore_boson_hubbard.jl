@@ -4,12 +4,13 @@ using QuantumHamiltonianParticle
 
 using LinearAlgebra
 
-fermion_up = Fermion{:up}()
-fermion_dn = Fermion{:dn}()
-particle_sector = ParticleSector(fermion_up, fermion_dn)
+boson_up = HardcoreBoson{:up}()
+boson_dn = HardcoreBoson{:dn}()
+particle_sector = ParticleSector(boson_up, boson_dn)
 
 c_dag(i, sp) = ParticleLadderUnit(particle_sector, sp, i, CREATION)
 c(i, sp) = ParticleLadderUnit(particle_sector, sp, i, ANNIHILATION)
+
 
 site = ParticleSite([
     ParticleState(particle_sector, "em", [0,0], (0, 0)),
@@ -28,6 +29,7 @@ hopping_nn = sum(
         for i in 1:nsites-1
         for sp in 1:2
 )
+
 hopping_2nn = sum(
     let j = i+2
         c_dag(i, sp)*c(j, sp) + c_dag(j, sp)*c(i, sp)
@@ -41,18 +43,19 @@ interaction = sum(
     for i in 1:nsites
 )
 
-
 t = 1.0
 tp = 0.6
 U = 8.0
-hamiltonian = embed(hs, -t * hopping_nn - tp * hopping_2nn + U * interaction)
-hsr = represent(hs)
-hamrep = represent(hsr, hamiltonian)
-
+hamiltonian = -t * hopping_nn - tp * hopping_2nn + U * interaction
 hamiltonian_proj = make_projector_operator(hamiltonian)
-hamrep_proj = represent(hsr, hamiltonian_proj)
 
-matrix = Matrix(hamrep)
-matrix_proj = Matrix(hamrep_proj)
+matrix = zeros(Float64, (2^(nsites*2), 2^(nsites*2)))
+for bcol in UInt(0):UInt(1<<(2*nsites)-1)
+    iter = get_column_iterator(hamiltonian_proj, bcol)
+    for (brow, ampl) in iter
+        matrix[brow+1, bcol+1] += ampl
+    end
+end
 
-@show maximum(abs2.(matrix - matrix_proj))
+println("HardcoreBoson")
+@show minimum(eigvals(Hermitian(matrix)));

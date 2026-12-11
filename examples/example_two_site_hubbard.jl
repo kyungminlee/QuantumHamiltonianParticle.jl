@@ -4,13 +4,13 @@ using QuantumHamiltonianParticle
 
 using LinearAlgebra
 
-boson_up = HardcoreBoson{:up}()
-boson_dn = HardcoreBoson{:dn}()
-particle_sector = ParticleSector(boson_up, boson_dn)
+fermion_up = Fermion{:up}()
+fermion_dn = Fermion{:dn}()
+particle_sector = ParticleSector(fermion_up, fermion_dn)
+
 
 c_dag(i, sp) = ParticleLadderUnit(particle_sector, sp, i, CREATION)
 c(i, sp) = ParticleLadderUnit(particle_sector, sp, i, ANNIHILATION)
-
 
 site = ParticleSite([
     ParticleState(particle_sector, "em", [0,0], (0, 0)),
@@ -19,24 +19,17 @@ site = ParticleSite([
     ParticleState(particle_sector, "ud", [1,1], (2, 0)),
 ])
 
-nsites = 6
+nsites = 4
 hs = ParticleHilbertSpace([site for i in 1:nsites])
 
-hopping_nn = sum(
+hopping = sum(
     let j = i+1
         c_dag(i, sp)*c(j, sp) + c_dag(j, sp)*c(i, sp)
     end
         for i in 1:nsites-1
         for sp in 1:2
 )
-
-hopping_2nn = sum(
-    let j = i+2
-        c_dag(i, sp)*c(j, sp) + c_dag(j, sp)*c(i, sp)
-    end
-        for i in 1:nsites-2
-        for sp in 1:2
-)
+hopping2 = make_projector_operator(hopping)
 
 interaction = sum(
     c_dag(i, 1) * c(i, 1) * c_dag(i, 2) * c(i, 2)
@@ -44,10 +37,10 @@ interaction = sum(
 )
 
 t = 1.0
-tp = 0.6
 U = 8.0
-hamiltonian = -t * hopping_nn - tp * hopping_2nn + U * interaction
-hamiltonian_proj = make_projector_operator(hs, hamiltonian)
+hamiltonian = -t * hopping + U * interaction
+hamiltonian_proj = make_projector_operator(hamiltonian)
+
 
 matrix = zeros(Float64, (2^(nsites*2), 2^(nsites*2)))
 for bcol in UInt(0):UInt(1<<(2*nsites)-1)
@@ -57,5 +50,9 @@ for bcol in UInt(0):UInt(1<<(2*nsites)-1)
     end
 end
 
-println("HardcoreBoson")
-@show minimum(eigvals(Hermitian(matrix)));
+hssr = represent(hs, [(nsites, 0)])
+
+h_rep = represent(hssr, hamiltonian) # DOES IT TAKE FERMION SIGN INTO ACCOUNT?
+h_sp = Matrix(h_rep)
+
+@show eigvals(Hermitian(h_sp))

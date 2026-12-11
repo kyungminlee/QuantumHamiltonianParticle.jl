@@ -110,7 +110,7 @@ struct ParticleSite{PS<:ParticleSector, BR<:Unsigned, QN<:Tuple{Vararg{AbstractQ
         lookup = Dict{BR, Int}()
         for (i, s) in enumerate(states)
             occbin = s.occupancy_binary
-            haskey(lookup, occbin) && throw(ArgumentError("Duplicate occupancy $(s.occbin)"))
+            haskey(lookup, occbin) && throw(ArgumentError("Duplicate occupancy $(occbin)"))
             lookup[occbin] = i
         end
         return new{PS, BR, QN}(states, lookup)

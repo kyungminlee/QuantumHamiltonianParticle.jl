@@ -2,6 +2,16 @@ export make_projector_operator
 
 import QuantumHamiltonian.get_space
 
+"""
+    make_projector_operator(op::AbstractParticleLadder, ::Type{BR}=UInt)
+
+Convert the ladder operator `op` (a [`ParticleLadderUnit`](@ref), [`ParticleLadderProduct`](@ref)
+or [`ParticleLadderSum`](@ref) with integer particle indices and orbitals) to its bitwise representation
+acting on occupation binaries of type `BR`.
+The result is a [`ParticleProjectorUnitOperator`](@ref) or a [`ParticleProjectorSumOperator`](@ref).
+The layout of the bits is that of the particle sector of `op`, with every site holding all species.
+Fermion signs are taken into account through the parity bit masks.
+"""
 function make_projector_operator(
     op::ParticleLadderUnit{PS, PI, OI},
     ::Type{BR}=UInt

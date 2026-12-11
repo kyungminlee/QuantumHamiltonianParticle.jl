@@ -46,9 +46,8 @@ function make_hubbard_twospecies(t::Real, tp::Real, U::Real, nsites::Integer)
     )
 
     hamiltonian = -t * hopping - tp * hopping + U * interaction
-    hamiltonian_proj = make_projector_operator(hs, hamiltonian)
+    hamiltonian_proj = make_projector_operator(hamiltonian)
 
-    #@show make_projector_operator(hs, c_dag(3,1)  * c_dag(4,2) * c(4,2) * c(3, 1))
 
     matrix = zeros(Float64, (2^(nsites*2), 2^(nsites*2)))
     for bcol in UInt(0):UInt(1<<(2*nsites)-1)
@@ -63,7 +62,6 @@ function make_hubbard_twospecies(t::Real, tp::Real, U::Real, nsites::Integer)
     h_rep = represent(hssr, hamiltonian_proj) # DOES IT TAKE FERMION SIGN INTO ACCOUNT?
     return Matrix(h_rep)
 end
-
 
 
 # ====== Spin up and Spin down together =====
@@ -103,9 +101,8 @@ function make_hubbard_onespecies(t::Real, tp::Real, U::Real, nsites::Integer)
     )
 
     hamiltonian = -t * hopping - tp * hopping + U * interaction
-    hamiltonian_proj = make_projector_operator(hs, hamiltonian)
+    hamiltonian_proj = make_projector_operator(hamiltonian)
 
-    #@show make_projector_operator(hs, c_dag(3,1)  * c_dag(4,2) * c(4,2) * c(3, 1))
 
     matrix = zeros(Float64, (2^(nsites*2), 2^(nsites*2)))
     for bcol in UInt(0):UInt(1<<(2*nsites)-1)
@@ -125,7 +122,7 @@ end
 t = 1.0
 tp = 0.1
 U = 4.0
-h1 = make_hubbard_onespecies(t, tp, U, 4)
+h1 = make_hubbard_twospecies(t, tp, U, 4)
 h2 = make_hubbard_onespecies(t, tp, U, 4)
-@show h1 ≈ h2
+# The two representations order the basis states differently, so compare the spectra.
 @show eigvals(Hermitian(h1)) ≈ eigvals(Hermitian(h2))

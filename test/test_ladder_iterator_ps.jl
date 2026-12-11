@@ -190,6 +190,28 @@ end
             @test mr == mc
             @test me == mc
         end
+
+        op1 = cdag(2, 1) * c(2, 2) * 0.5 - c(2, 2) * 2
+        for brow in get_basis_list(hsr), bcol in get_basis_list(hsr)
+            ampl = get_element(op1, brow, bcol)
+            amplc = get_element(op1, brow, bcol, ComplexF64)
+            @test isa(amplc, ComplexF64)
+            @test amplc == ampl
+            @test get_element(zero(op1), brow, bcol) == 0.0
+            @test get_element(zero(op1), brow, bcol, ComplexF64) == 0.0 + 0.0im
+        end
+    end
+
+    @testset "apply! with Hilbert space" begin
+        op1 = cdag(1, 1) * c(1, 2) * 0.5 - c(2, 2) * 2
+        for bcol in get_basis_list(hsr)
+            s = SparseState(bcol=>1.0)
+            out1 = SparseState{Float64, UInt}()
+            out2 = SparseState{Float64, UInt}()
+            apply!(out1, op1, s)
+            apply!(out2, hs, op1, s)
+            @test out1 == out2
+        end
     end
 
     function test_product_iterators()

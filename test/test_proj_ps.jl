@@ -298,6 +298,10 @@ end
 
     q0 = simplify(p0)
     @test isa(q0, NullOperator)
+    @test simplify(p3 * 1E-6) == p3 * 1E-6
+    @test isa(simplify(p3 * 1E-6; tol=1E-2), NullOperator)
+    @test isa(simplify(p3 * 1E-6, 1E-2), NullOperator)
+    @test iszero(simplify(ParticleProjectorSumOperator([p3 * 1E-6, p4 * 1E-6]); tol=1E-2))
     q1 = ParticleProjectorSumOperator([p1, p2, p3, p4])
     q2 = simplify(q1)
 
@@ -311,6 +315,10 @@ end
         ParticleProjectorUnitOperator(0b0101, 0b0100, 0b0001, 0b0000, 10.0),
         ParticleProjectorUnitOperator(0b0101, 0b0100, 0b0001, 0b0010, 101.0),
     ])
+    @test q1 + NullOperator() == q1
+    @test NullOperator() + q1 == q1
+    @test (q1 + 2).terms[end] == ParticleProjectorUnitOperator{UInt8, Float64}(2)
+    @test (2 + q1).terms[1] == ParticleProjectorUnitOperator{UInt8, Float64}(2)
     q3 = simplify(ParticleProjectorSumOperator([p1, -p1]))
     @test iszero(q3)
     @test q3 == NullOperator()

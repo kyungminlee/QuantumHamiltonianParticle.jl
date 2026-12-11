@@ -1,5 +1,15 @@
 export ParticleProjectorSumOperator
 
+"""
+    ParticleProjectorSumOperator{BR<:Unsigned, S<:Number} <: AbstractParticleProjectorOperator{BR, S}
+
+Sum of [`ParticleProjectorUnitOperator`](@ref)s.
+
+    ParticleProjectorSumOperator(terms::AbstractVector{ParticleProjectorUnitOperator{BR, S}})
+
+# Fields
+- `terms::Vector{ParticleProjectorUnitOperator{BR, S}}`
+"""
 struct ParticleProjectorSumOperator{BR<:Unsigned, S<:Number}<:AbstractParticleProjectorOperator{BR, S}
     terms::Vector{ParticleProjectorUnitOperator{BR, S}}
     function ParticleProjectorSumOperator(terms::AbstractVector{ParticleProjectorUnitOperator{BR, S}}) where {BR, S}
@@ -24,13 +34,6 @@ Base.iszero(arg::ParticleProjectorSumOperator) = isempty(arg.terms)
 function Base.:(==)(x::ParticleProjectorSumOperator, y::ParticleProjectorSumOperator)
     return x.terms == y.terms
 end
-
-# function Base.isapprox(
-#     x::ParticleProjectorSumOperator, y::ParticleProjectorSumOperator;
-#     atol::Real=0, rtol::Real=Base.rtoldefault(x.amplitude,y.amplitude,atol), nans::Bool=false,
-# )
-#     return isapprox(x.terms, y.terms; atol=atol, rtol=rtol, nans=nans)
-# end
 
 
 # Unary
@@ -63,18 +66,18 @@ Base.:(-)(arg::ParticleProjectorSumOperator) = ParticleProjectorSumOperator(-arg
 
 Base.:(*)(x::ParticleProjectorSumOperator, y::Number)  = ParticleProjectorSumOperator(x.terms .* y)
 Base.:(/)(x::ParticleProjectorSumOperator, y::Number)  = ParticleProjectorSumOperator(x.terms ./ y)
-Base.:(//)(x::ParticleProjectorSumOperator, y::Number) = ParticleProjectorSumOperator(x.terms .// y)
+Base.:(//)(x::ParticleProjectorSumOperator, y::Union{Real, Complex}) = ParticleProjectorSumOperator(x.terms .// y)
 Base.:(*)(y::Number, x::ParticleProjectorSumOperator)  = ParticleProjectorSumOperator(y .* x.terms)
 Base.:(\)(y::Number, x::ParticleProjectorSumOperator)  = ParticleProjectorSumOperator(y .\ x.terms)
 
-function Base.:(+)(x::ParticleProjectorSumOperator{BR, S1}, y::S2) where {BR, S1, S2}
+function Base.:(+)(x::ParticleProjectorSumOperator{BR, S1}, y::S2) where {BR, S1, S2<:Number}
     S = promote_type(S1, S2)
     return ParticleProjectorSumOperator(
         ParticleProjectorUnitOperator{BR, S}[x.terms..., ParticleProjectorUnitOperator{BR, S}(y)]
     )
 end
 
-function Base.:(+)(y::S2, x::ParticleProjectorSumOperator{BR, S1}) where {BR, S1, S2}
+function Base.:(+)(y::S2, x::ParticleProjectorSumOperator{BR, S1}) where {BR, S1, S2<:Number}
     S = promote_type(S1, S2)
     return ParticleProjectorSumOperator(
         ParticleProjectorUnitOperator{BR, S}[ParticleProjectorUnitOperator{BR, S}(y), x.terms...]

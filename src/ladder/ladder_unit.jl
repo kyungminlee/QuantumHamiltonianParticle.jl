@@ -3,8 +3,45 @@ export LadderType, CREATION, ANNIHILATION
 
 import LinearAlgebra
 
+"""
+    LadderType
+
+Enumeration of the kinds of ladder operator: [`CREATION`](@ref) and [`ANNIHILATION`](@ref).
+"""
 @enum LadderType CREATION ANNIHILATION
 
+"""
+    CREATION
+
+[`LadderType`](@ref) of a creation operator.
+"""
+CREATION
+
+"""
+    ANNIHILATION
+
+[`LadderType`](@ref) of an annihilation operator.
+"""
+ANNIHILATION
+
+"""
+    ParticleLadderUnit{PS<:ParticleSector, PI, OI} <: AbstractParticleLadder{PS, Int}
+
+A single creation or annihilation operator.
+
+    ParticleLadderUnit(particle_sector, particle_index, orbital, ladder::LadderType)
+
+Create the ladder operator which creates (`ladder == CREATION`) or annihilates (`ladder == ANNIHILATION`)
+a particle of the species `particle_index` of `particle_sector` at `orbital`.
+`particle_sector` is a [`ParticleSector`](@ref) or its type.
+Integer `particle_index` and `orbital` (site index) are required to represent the operator in a
+[`ParticleHilbertSpace`](@ref).
+
+# Fields
+- `particle_index`: which species
+- `orbital`: which orbital
+- `ladder`: [`CREATION`](@ref) or [`ANNIHILATION`](@ref)
+"""
 struct ParticleLadderUnit{PS<:ParticleSector, PI, OI}<:AbstractParticleLadder{PS, Int}
     particle_index::PI   # which particle
     orbital::OI          # which orbital
@@ -23,14 +60,6 @@ function Base.:(==)(lhs::ParticleLadderUnit{PS, P, O}, rhs::ParticleLadderUnit{P
 end
 
 
-# # local normal ordering
-# function Base.isless(lhs::ParticleLadderUnit{PS, P, O}, rhs::ParticleLadderUnit{PS, P, O}) where {PS, P, O}
-#     lhs.orbital != rhs.orbital && return isless(lhs.orbital, rhs.orbital)
-#     lhs.particle_index != rhs.particle_index && return isless(lhs.particle_index, rhs.particle_index)
-#     return isless(lhs.ladder, rhs.ladder)
-# end
-
-
 # normal ordering
 function Base.isless(lhs::ParticleLadderUnit{PS, P, O}, rhs::ParticleLadderUnit{PS, P, O}) where {PS, P, O}
     (lhs.ladder != rhs.ladder) && return isless(lhs.ladder, rhs.ladder)
@@ -42,31 +71,6 @@ function Base.isless(lhs::ParticleLadderUnit{PS, P, O}, rhs::ParticleLadderUnit{
         return isless(rhs.orbital, lhs.orbital)
     end
 end
-
-
-# Particle first
-# function Base.isless(lhs::ParticleLadderUnit{PS, P, O}, rhs::ParticleLadderUnit{PS, P, O}) where {PS, P, O}
-#     (lhs.ladder != rhs.ladder) && return isless(lhs.ladder, rhs.ladder)
-#     if lhs.ladder == CREATION # both CREATION
-#         (lhs.particle_index != rhs.particle_index) && return isless(lhs.particle_index, rhs.particle_index)
-#         return isless(lhs.orbital, rhs.orbital)
-#     else # both ANNIHILATION
-#         (lhs.particle_index != rhs.particle_index) && return isless(rhs.particle_index, lhs.particle_index)
-#         return isless(rhs.orbital, lhs.orbital)
-#     end
-# end
-
-# Site first
-# function Base.isless(lhs::ParticleLadderUnit{PS, P, O}, rhs::ParticleLadderUnit{PS, P, O}) where {PS, P, O}
-#     (lhs.ladder != rhs.ladder) && return isless(lhs.ladder, rhs.ladder)
-#     if lhs.ladder == CREATION # both CREATION
-#         (lhs.orbital != rhs.orbital) && return isless(lhs.orbital, rhs.orbital)
-#         return isless(lhs.particle_index, rhs.particle_index)
-#     else # both ANNIHILATION
-#         (lhs.orbital != rhs.orbital) && return isless(rhs.orbital, lhs.orbital)
-#         return isless(rhs.particle_index, lhs.particle_index)
-#     end
-# end
 
 function exchangesign(lhs::ParticleLadderUnit{PS, P, O}, rhs::ParticleLadderUnit{PS, P, O}) where {PS, P, O}
     lhs.particle_index != rhs.particle_index && return 1
