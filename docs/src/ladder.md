@@ -91,3 +91,17 @@ true
 julia> prettyprintln(cupdag(3)*cdn(1))
 ψ†(e↑,3)⋅ψ(e↓,1)
 ```
+
+## Normal Ordering and Simplification
+
+[`normal_order`](@ref) rewrites every product exactly into normal order on the truncated local Hilbert space of each species,
+and [`simplify`](@ref) additionally merges equal products and drops vanishing terms. For example,
+```
+c c† = 1 - c† c                                   (fermion, hardcore boson)
+b b† = 1 + b† b - (M+1)/M! (b†)^M b^M             (boson with maximum occupancy M)
+S⁻ S⁺ = 2 - ½ (S⁺)² (S⁻)²                         (spin 1)
+```
+For bitwise operators obtained with [`make_projector_operator`](@ref), `canonicalize` expands every
+unit into fully specified projectors, so that two operators that agree on every bit pattern have a difference that
+canonicalizes to `NullOperator()`. For species whose maximum occupancy is not of the form ``2^b - 1``
+(e.g. a boson with maximum occupancy 2), operators that differ only on unphysical bit patterns are not detected as equal.

@@ -9,6 +9,7 @@ Convert the ladder operator `op` (a [`ParticleLadderUnit`](@ref), [`ParticleLadd
 or [`ParticleLadderSum`](@ref) with integer particle indices and orbitals) to its bitwise representation
 acting on occupation binaries of type `BR`.
 The result is a [`ParticleProjectorUnitOperator`](@ref) or a [`ParticleProjectorSumOperator`](@ref).
+The empty product is the identity, and the empty sum is the zero `ParticleProjectorSumOperator`.
 The layout of the bits is that of the particle sector of `op`, with every site holding all species.
 Fermion signs are taken into account through the parity bit masks.
 """
@@ -114,12 +115,14 @@ function make_projector_operator(
     op::ParticleLadderProduct,
     ::Type{BR}=UInt,
 ) where {BR<:Unsigned}
+    isempty(op.factors) && return one(ParticleProjectorUnitOperator{BR, Int})
     return prod(make_projector_operator(f, BR) for f in op.factors)
 end
 
 function make_projector_operator(
-    op::ParticleLadderSum,
+    op::ParticleLadderSum{PS, P, O, S},
     ::Type{BR}=UInt,
-) where {BR<:Unsigned}
+) where {PS, P, O, S, BR<:Unsigned}
+    isempty(op.terms) && return zero(ParticleProjectorSumOperator{BR, S})
     return sum(a * make_projector_operator(t, BR) for (t, a) in op.terms)
 end

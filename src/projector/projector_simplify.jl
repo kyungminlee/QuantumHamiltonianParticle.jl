@@ -92,3 +92,40 @@ function QuantumHamiltonian.simplify(
         end
     end
 end
+
+
+import QuantumHamiltonian.canonicalize
+
+"""
+    canonicalize(op::AbstractParticleProjectorOperator; tol=Base.rtoldefault(real(S)))
+
+Return the standard form of `op`, the same as [`QuantumHamiltonian.canonicalize`](@ref) for
+`PureOperator`s: within every term, each bit of `bitmask` with `bitrow` and `bitcol` both zero
+(the projector ``|0⟩⟨0|`` on that bit) is rewritten as ``1 - |1⟩⟨1|``, and the result is simplified.
+Two operators are equal on the bit space if and only if their standard forms are equal,
+so `canonicalize(op)` is a `NullOperator` exactly when `op` is zero.
+
+The standard form is unique on the space of all bit patterns. A species whose maximum occupancy is not
+``2^b - 1`` for its bit width ``b`` (for example `Boson(:b, 2)`) has bit patterns that are not physical states,
+and an operator that vanishes only on the physical states is not detected as zero.
+"""
+canonicalize(op::ParticleProjectorUnitOperator{BR, S}; tol::Real=Base.rtoldefault(real(S))) where {BR, S} =
+    canonicalize(ParticleProjectorSumOperator([op]); tol=tol)
+
+function canonicalize(op::ParticleProjectorSumOperator{BR, S}; tol::Real=Base.rtoldefault(real(S))) where {BR, S}
+    T = typeof(zero(S) - one(S))
+    terms = ParticleProjectorUnitOperator{BR, T}[]
+    for t in op.terms
+        p0 = t.bitmask & ~t.bitrow & ~t.bitcol
+        sub = p0
+        while true
+            bm = t.bitmask & ~(p0 & ~sub)
+            amp = isodd(count_ones(sub)) ? -T(t.amplitude) : T(t.amplitude)
+            push!(terms, ParticleProjectorUnitOperator(bm, t.bitrow | sub, t.bitcol | sub, t.parity_bitmask, amp))
+            iszero(sub) && break
+            sub = (sub - one(BR)) & p0
+        end
+    end
+    isempty(terms) && return NullOperator()
+    return simplify(ParticleProjectorSumOperator(terms); tol=tol)
+end

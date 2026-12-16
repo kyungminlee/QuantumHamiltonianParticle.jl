@@ -81,11 +81,12 @@ end
 
 Whether the projector operator `op` commutes with the symmetry operation `g`
 on the Hilbert space `hs`.
+The two operators are compared through their standard forms ([`canonicalize`](@ref)).
 """
 function isinvariant(
     hs::ParticleHilbertSpace,
     g::Union{SitePermutation, OrbitalPermutation},
     op::AbstractParticleProjectorOperator,
 )
-    return iszero(simplify(symmetry_apply(hs, g, op) - op))
+    return isa(canonicalize(symmetry_apply(hs, g, op) - op), NullOperator)
 end

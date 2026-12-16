@@ -6,6 +6,7 @@ include("test_hilbert.jl")
 include("test_repconv.jl")
 
 include("test_ladder.jl")
+include("test_normal_order.jl")
 include("test_ladder_promotion.jl")
 include("test_ladder_iterator_ps.jl")
 include("test_ladder_matrixelement_ps.jl")

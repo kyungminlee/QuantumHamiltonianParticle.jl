@@ -47,7 +47,7 @@ struct ParticleLadderSum{PS<:ParticleSector, P, O, S<:Number}<:AbstractParticleL
     end
 end
 
-Base.:(==)(lhs::OP, rhs::OP) where {OP<:ParticleLadderSum} = lhs.terms == rhs.terms
+Base.:(==)(lhs::ParticleLadderSum{PS, P, O}, rhs::ParticleLadderSum{PS, P, O}) where {PS, P, O} = lhs.terms == rhs.terms
 
 function Base.one(::Type{ParticleLadderSum{PS, P, O, S}}) where {PS, P, O, S}
     return ParticleLadderSum([one(ParticleLadderProduct{PS, P, O}) => one(S)])
